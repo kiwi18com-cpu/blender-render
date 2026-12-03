@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=2400, height=1440" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<style>
+@font-face { font-family: "M"; src: url("assets/Montserrat-VF.ttf"); font-weight: 100 900; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { background: transparent; overflow: hidden; font-family: "M", sans-serif; -webkit-font-smoothing: antialiased; }
+.abs { position: absolute; }
+:root { --verde: #2EF28B; --verde2: #18c96d; --verm: #ff4d5e; --fundo: #04100b; --painel: #08170f; --linha: rgba(46,242,139,.14); --texto: #e6f2ea; --apagado: #6f8a7c; }
+
+html, body { width: 2400px; height: 1440px; overflow: hidden; background: #f3f4fb; }
+#tela { position: relative; width: 2400px; height: 1440px; overflow: hidden; background: #f3f4fb; color: #1d2140; font-family: "M", sans-serif; }
+
+
+#lado { left: 30px; top: 30px; width: 380px; height: 1380px; border-radius: 40px; background: #fff; box-shadow: 0 10px 40px rgba(60,70,140,.08); padding: 50px 40px; }
+.logo { display: flex; align-items: center; gap: 18px; font-size: 40px; font-weight: 800; margin-bottom: 70px; }
+.logo i { width: 56px; height: 56px; border-radius: 18px; background: linear-gradient(135deg, #7c5cff, #2e8bff); display: inline-block; }
+.nav { display: flex; align-items: center; gap: 22px; font-size: 30px; font-weight: 600; color: #7a7f9e; padding: 22px 24px; border-radius: 22px; margin-bottom: 8px; }
+.nav i { width: 34px; height: 34px; border-radius: 10px; border: 4px solid currentColor; display: inline-block; }
+.nav.on { background: #eef1ff; color: #3d5bff; }
+#cab { left: 450px; top: 30px; width: 1920px; height: 150px; border-radius: 40px; background: #fff; box-shadow: 0 10px 40px rgba(60,70,140,.08); display: flex; align-items: center; padding: 0 50px; }
+#cab h1 { font-size: 52px; font-weight: 800; letter-spacing: -1px; }
+#cab p { margin-left: 30px; font-size: 28px; color: #9aa0bf; font-weight: 600; }
+.avs { margin-left: auto; display: flex; }
+.avs i { width: 74px; height: 74px; border-radius: 50%; border: 5px solid #fff; margin-left: -18px; display: inline-block; }
+#graf { left: 450px; top: 220px; width: 1060px; height: 820px; border-radius: 40px; background: #fff; box-shadow: 0 10px 40px rgba(60,70,140,.08); padding: 44px 50px; }
+#graf h2 { font-size: 38px; font-weight: 800; } #graf p { font-size: 26px; color: #9aa0bf; font-weight: 600; margin-top: 8px; }
+#graf .eixo { position: absolute; left: 50px; right: 50px; top: 700px; height: 3px; background: #e6e8f5; }
+#graf .rot { position: absolute; top: 726px; left: 0; right: 0; display: flex; justify-content: space-around; padding: 0 60px; font-size: 24px; font-weight: 700; color: #a6abc8; }
+#graf .lin { position: absolute; left: 50px; right: 50px; height: 2px; background: repeating-linear-gradient(90deg, #eceef8 0 14px, transparent 14px 26px); }
+#ativ { left: 1550px; top: 220px; width: 820px; height: 820px; border-radius: 40px; background: #fff; box-shadow: 0 10px 40px rgba(60,70,140,.08); padding: 44px 50px; }
+#ativ h2 { font-size: 38px; font-weight: 800; margin-bottom: 30px; }
+.at { display: flex; align-items: center; gap: 24px; padding: 22px 0; border-bottom: 3px solid #f1f2f9; }
+.at i { width: 30px; height: 30px; border-radius: 50%; display: inline-block; }
+.at span { flex: 1; font-size: 30px; font-weight: 600; } .at em { font-style: normal; font-size: 24px; color: #a6abc8; font-weight: 700; }
+#chips { left: 450px; top: 1080px; width: 1920px; height: 330px; border-radius: 40px; background: #fff; box-shadow: 0 10px 40px rgba(60,70,140,.08); display: flex; align-items: center; gap: 36px; padding: 0 50px; }
+.chip { flex: 1; height: 220px; border-radius: 30px; padding: 34px 36px; color: #fff; }
+.chip b { display: block; font-size: 70px; font-weight: 800; letter-spacing: -2px; } .chip span { font-size: 28px; font-weight: 700; opacity: .9; }
+
+#barras { position: absolute; left: 60px; right: 60px; top: 300px; height: 400px; display: flex; justify-content: space-around; align-items: flex-end; }
+.bar { width: 92px; border-radius: 26px 26px 10px 10px; background: linear-gradient(180deg, #7aa2ff, #3d6bff); box-shadow: 0 16px 30px rgba(61,107,255,.25); transform-origin: 50% 100%; position: relative; }
+.bar.l { background: linear-gradient(180deg, #ffb27a, #ff7a3d); box-shadow: 0 16px 30px rgba(255,122,61,.3); }
+.bar em { position: absolute; left: 50%; top: -58px; transform: translateX(-50%); font-style: normal; font-size: 30px; font-weight: 800; color: #1d2140; }
+</style>
+</head>
+<body>
+<div id="tela" data-composition-id="main" data-start="0" data-duration="7.9833" data-width="2400" data-height="1440">
+
+<div id="lado" class="abs">
+  <div class="logo"><i></i>flow</div>
+  <div class="nav on"><i></i>Visão geral</div>
+  <div class="nav"><i></i>Projetos</div>
+  <div class="nav"><i></i>Agenda</div>
+  <div class="nav"><i></i>Equipe</div>
+  <div class="nav"><i></i>Arquivos</div>
+  <div class="nav"><i></i>Ajustes</div>
+</div>
+<div id="cab" class="abs"><h1>Visão geral</h1><p>Terça, 2 de dezembro</p>
+  <div class="avs"><i style="background:#ff8a3d"></i><i style="background:#3d8bff"></i><i style="background:#8a5cff"></i></div></div>
+<div id="graf" class="abs"><h2>Engajamento</h2><p>últimos 7 dias</p>
+  <div class="lin" style="top:330px"></div><div class="lin" style="top:460px"></div><div class="lin" style="top:590px"></div>
+  <div class="eixo"></div><div id="barras"></div>
+  <div class="rot"><span>SEG</span><span>TER</span><span>QUA</span><span>QUI</span><span>SEX</span><span>SÁB</span><span>DOM</span></div></div>
+<div id="ativ" class="abs"><h2>Atividade</h2>
+  <div class="at"><i style="background:#ff8a3d"></i><span>Ana publicou</span><em>2 min</em></div>
+  <div class="at"><i style="background:#3d8bff"></i><span>Novo projeto</span><em>15 min</em></div>
+  <div class="at"><i style="background:#8a5cff"></i><span>Leo comentou</span><em>1 h</em></div>
+  <div class="at"><i style="background:#ff5c8a"></i><span>Reunião às 15h</span><em>2 h</em></div>
+  <div class="at"><i style="background:#ffc23d"></i><span>Meta batida!</span><em>3 h</em></div>
+</div>
+<div id="chips" class="abs">
+  <div class="chip" style="background:linear-gradient(135deg,#4d7bff,#2e5bff)"><b class="cnt" data-v="12">12</b><span>Tarefas hoje</span></div>
+  <div class="chip" style="background:linear-gradient(135deg,#9a6bff,#6b3dff)"><b class="cnt" data-v="4">4</b><span>Projetos</span></div>
+  <div class="chip" style="background:linear-gradient(135deg,#ff9a52,#ff6b2e)"><b class="cnt" data-v="8">8</b><span>Na equipe</span></div>
+  <div class="chip" style="background:linear-gradient(135deg,#3dd6c2,#14a89a)"><b class="cnt" data-v="96" data-suf="%">96%</b><span>No prazo</span></div>
+</div>
+
+</div>
+<script>
+const alt = [.62, .84, .72, .95, .8, .45, .55], vals = [62, 84, 72, 95, 80, 45, 55];
+const B = document.getElementById("barras");
+alt.forEach((a, k) => { const e = document.createElement("div"); e.className = "bar" + (k === 3 ? " l" : ""); e.style.height = (a * 400) + "px"; e.innerHTML = "<em>" + vals[k] + "k</em>"; B.appendChild(e); });
+const tl = gsap.timeline({ paused: true, defaults: { immediateRender: false } });
+gsap.set(".bar", { scaleY: 0 }); gsap.set(".bar em", { opacity: 0, y: 20 });
+gsap.set(".at", { opacity: 0, x: 50 }); gsap.set(".chip", { opacity: 0, y: 40 });
+tl.to(".bar", { scaleY: 1, duration: .9, ease: "back.out(1.4)", stagger: .09 }, .25);
+tl.to(".bar em", { opacity: 1, y: 0, duration: .4, ease: "power3.out", stagger: .09 }, .75);
+tl.to(".at", { opacity: 1, x: 0, duration: .55, ease: "power3.out", stagger: .13 }, .5);
+tl.to(".chip", { opacity: 1, y: 0, duration: .6, ease: "power3.out", stagger: .1 }, .9);
+document.querySelectorAll(".cnt").forEach((el, i) => {
+  const o = { v: 0 }, alvo = +el.dataset.v, suf = el.dataset.suf || "";
+  tl.to(o, { v: alvo, duration: 1.2, ease: "power3.out", onUpdate: () => el.textContent = Math.round(o.v) + suf }, 1.0 + i * .1);
+});
+// item "Equipe" do menu acende quando o cursor clica no card (5,1 s)
+const navs = document.querySelectorAll(".nav");
+tl.to(navs[0], { backgroundColor: "rgba(238,241,255,0)", color: "#7a7f9e", duration: .3 }, 5.15);
+tl.to(navs[3], { backgroundColor: "#eef1ff", color: "#3d5bff", duration: .3 }, 5.15);
+tl.to({}, { duration: .01 }, 7.97);
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = tl;
+</script>
+</body>
+</html>

@@ -78,7 +78,7 @@ def preparar(fim, fundo=(0, 0, 0), exposicao=0.0, olhar="AgX - Punchy", desfoque
 HDRI = os.path.normpath(os.path.join(AQUI, "..", "hdri"))
 
 
-def mundo_degrade(cores_camera, luz=(0.05, 0.05, 0.05), forca_luz=1.0, radial=False, angulo=0.0, hdri=None, hdri_forca=1.0, hdri_tinta=(1, 1, 1), hdri_giro=0.0):
+def mundo_degrade(cores_camera, luz=(0.05, 0.05, 0.05), forca_luz=1.0, radial=False, angulo=0.0, hdri=None, hdri_forca=1.0, hdri_tinta=(1, 1, 1), hdri_giro=0.0, hdri_somar=False):
     """Camera ve um degrade em espaco de tela; o resto da cena e iluminado por uma cor lisa.
     cores_camera: lista de (posicao 0..1, (r,g,b))."""
     w = cena().world
@@ -105,8 +105,18 @@ def mundo_degrade(cores_camera, luz=(0.05, 0.05, 0.05), forca_luz=1.0, radial=Fa
         tin.inputs[0].default_value = 1.0
         nt.links.new(env.outputs["Color"], tin.inputs[6])
         tin.inputs[7].default_value = (*hdri_tinta, 1)
-        nt.links.new(tin.outputs[2], bg_luz.inputs[0])
-        bg_luz.inputs[1].default_value = hdri_forca
+        if hdri_somar:
+            # soma o estudio por cima da luz lisa (mantem a cor da cena)
+            bg_env = nt.nodes.new("ShaderNodeBackground")
+            nt.links.new(tin.outputs[2], bg_env.inputs[0])
+            bg_env.inputs[1].default_value = hdri_forca
+            soma = nt.nodes.new("ShaderNodeAddShader")
+            nt.links.new(bg_luz.outputs[0], soma.inputs[0])
+            nt.links.new(bg_env.outputs[0], soma.inputs[1])
+            bg_luz = soma
+        else:
+            nt.links.new(tin.outputs[2], bg_luz.inputs[0])
+            bg_luz.inputs[1].default_value = hdri_forca
         print("HDRI:", hdri, flush=True)
     elif hdri:
         print("HDRI FALTANDO:", hdri, flush=True)
@@ -143,7 +153,17 @@ def mundo_degrade(cores_camera, luz=(0.05, 0.05, 0.05), forca_luz=1.0, radial=Fa
     nt.links.new(mix.outputs[0], out.inputs["Surface"])
 
 
-def compositor(brilho=0.0, limiar=1.0, tamanho=8, dispersao=0.008, vinheta=0.25):
+def hf(nome):
+    """Primeiro quadro de uma parte renderizada em HyperFrames (projeto/hf/<nome>/f_0001.png), ou None."""
+    p = os.path.join(PROJ, "hf", nome, "f_0001.png") if PROJ else None
+    return p if p and os.path.exists(p) else None
+
+
+PROJ = None
+
+
+def compositor(brilho=0.0, limiar=1.0, tamanho=8, dispersao=0.008, vinheta=0.25, fundo=None):
+    """fundo: caminho do 1o quadro do fundo em HyperFrames; o 3D (filme transparente) entra por cima dele."""
     s = cena()
     s.use_nodes = True
     nt = s.node_tree
@@ -151,6 +171,27 @@ def compositor(brilho=0.0, limiar=1.0, tamanho=8, dispersao=0.008, vinheta=0.25)
     rl = nt.nodes.new("CompositorNodeRLayers")
     comp = nt.nodes.new("CompositorNodeComposite")
     ult = rl.outputs["Image"]
+    if fundo:
+        s.render.film_transparent = True
+        s.cycles.film_transparent_glass = True
+        s.cycles.film_transparent_roughness = 0.3
+        im = D.images.load(fundo, check_existing=True)
+        im.source = "SEQUENCE"
+        ni = nt.nodes.new("CompositorNodeImage")
+        ni.image = im
+        ni.frame_duration = s.frame_end
+        ni.frame_start = 1
+        ni.frame_offset = 0
+        ni.use_auto_refresh = True
+        esc = nt.nodes.new("CompositorNodeScale")
+        esc.space = "RENDER_SIZE"
+        esc.frame_method = "STRETCH"
+        nt.links.new(ni.outputs["Image"], esc.inputs["Image"])
+        ao = nt.nodes.new("CompositorNodeAlphaOver")
+        nt.links.new(esc.outputs["Image"], ao.inputs[1])
+        nt.links.new(ult, ao.inputs[2])
+        ult = ao.outputs["Image"]
+        print("FUNDO HF:", fundo, flush=True)
     if brilho > -1:
         g = nt.nodes.new("CompositorNodeGlare")
         g.glare_type = "FOG_GLOW"
@@ -489,6 +530,9 @@ def textura_plano(nome, dx, dz, caminho, modo="emis", forca=1.0, brilho=True, ru
     ligar(ob)
     img = D.images.load(caminho, check_existing=True)
     img.alpha_mode = "STRAIGHT"
+    seq = os.path.basename(caminho) == "f_0001.png"
+    if seq:
+        img.source = "SEQUENCE"
     m = D.materials.new(nome + "_m")
     m.use_nodes = True
     m.blend_method = "HASHED"
@@ -496,6 +540,11 @@ def textura_plano(nome, dx, dz, caminho, modo="emis", forca=1.0, brilho=True, ru
     b = nt.nodes["Principled BSDF"]
     tx = nt.nodes.new("ShaderNodeTexImage")
     tx.image = img
+    if seq:
+        tx.image_user.frame_duration = cena().frame_end
+        tx.image_user.frame_start = 1
+        tx.image_user.frame_offset = 0
+        tx.image_user.use_auto_refresh = True
     tx.interpolation = "Cubic"
     tx.extension = "CLIP"
     if modo == "emis":

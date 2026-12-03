@@ -5,14 +5,16 @@ import sys, os, math, random
 AQUI_P = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.normpath(os.path.join(AQUI_P, "..", "..", "cenas")))
 from comum import *
+import comum
+comum.PROJ = AQUI_P
 
 TX = os.path.join(AQUI_P, "texturas", "out")
 FIM = 240
 s = preparar(FIM, olhar="AgX - Medium High Contrast", desfoque_mov=0.5, exposicao=0.1)
 mundo_degrade([(0.0, (0.30, 0.10, 0.85)), (0.5, (0.22, 0.30, 0.95)), (1.0, (0.35, 0.80, 1.0))],
               luz=(0.42, 0.40, 0.85), forca_luz=0.9, angulo=35,
-              hdri="photo_studio_loft_hall_2k.hdr", hdri_forca=0.8, hdri_tinta=(0.8, 0.78, 1.0), hdri_giro=120)
-compositor(brilho=-0.85, limiar=1.2, tamanho=7, dispersao=0.004, vinheta=0.18)
+              hdri="studio_small_09_2k.hdr", hdri_forca=0.35, hdri_tinta=(0.85, 0.82, 1.0), hdri_giro=120, hdri_somar=True)
+compositor(brilho=-0.85, limiar=1.2, tamanho=7, dispersao=0.004, vinheta=0.0, fundo=hf("fundo"))
 random.seed(3)
 
 ROXO = (0.38, 0.22, 0.95)
@@ -50,21 +52,10 @@ softbox("tira", 0.4, 5, 5.0, (4.5, -3, 1.0), (0, 0, 0.6))
 mon = vazio("monitor", (0, 0.4, 0.75))
 placa("mon_corpo", 3.4, 2.15, 0.14, 0.16, m_corpo, pai=mon)
 TW, TH = 3.1, 1.86
-textura_plano("mon_tela", TW, TH, os.path.join(TX, "monitor.png"), modo="emis", forca=1.45, loc=(0, -0.072, 0), pai=mon)
+textura_plano("mon_tela", TW, TH, hf("tela_monitor") or os.path.join(TX, "monitor.png"), modo="emis", forca=1.45, loc=(0, -0.072, 0), pai=mon)
 caixa("haste", 0.32, 0.18, 0.9, raio=0.06, mat=m_corpo, loc=(0, 0.12, -1.35), pai=mon)
 disco("base", 0.75, 0.08, m_corpo, loc=(0, 0.1, -1.8), rot=(math.radians(-90), 0, 0), pai=mon, chanfro=0.035)
 disco("pedestal", 1.25, 0.35, m_vidro, loc=(0, 0.1, -2.03), rot=(math.radians(-90), 0, 0), pai=mon, chanfro=0.06)
-
-# barras 3D saindo do grafico da textura (base no eixo do painel)
-def uv_para(u, v):
-    return ((u - 0.5) * TW, (0.5 - v) * TH)
-alturas = [0.30, 0.42, 0.36, 0.47, 0.40, 0.22, 0.27]
-for k, alt in enumerate(alturas):
-    xpx = 510 + 940 * (k + 0.5) / 7
-    x, zb = uv_para(xpx / 2400, 920 / 1440)
-    base = vazio("barra_base%d" % k, (x, -0.12, zb), pai=mon)
-    caixa("barra%d" % k, 0.105, 0.09, alt, raio=0.045, mat=(m_laranja if k == 3 else m_azul), loc=(0, 0, alt / 2), pai=base, seg=8)
-    anim(base, "scale", [(6 + k * 3, (1, 1, 0.01), "BACK", "EASE_OUT", 1.3), (30 + k * 3, (1, 1, 1))])
 
 # ---------------- cards de vidro fosco
 CW, CH = 1.14, 0.741

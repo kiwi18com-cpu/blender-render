@@ -7,6 +7,8 @@ import sys, os, math, random
 AQUI_P = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.normpath(os.path.join(AQUI_P, "..", "..", "cenas")))
 from comum import *
+import comum
+comum.PROJ = AQUI_P
 
 TX = os.path.join(AQUI_P, "texturas", "out")
 FIM = 240
@@ -14,7 +16,7 @@ s = preparar(FIM, olhar="AgX - Punchy", desfoque_mov=0.5)
 mundo_degrade([(0.0, (0.020, 0.085, 0.060)), (0.55, (0.004, 0.022, 0.016)), (1.0, (0.0008, 0.003, 0.0025))],
               luz=(0.004, 0.02, 0.014), forca_luz=1.0, radial=True,
               hdri="studio_small_09_2k.hdr", hdri_forca=0.12, hdri_tinta=(0.55, 1.0, 0.75), hdri_giro=40)
-compositor(brilho=-0.55, limiar=0.9, tamanho=8, dispersao=0.006, vinheta=0.35)
+compositor(brilho=-0.55, limiar=0.9, tamanho=8, dispersao=0.006, vinheta=0.0, fundo=hf("fundo"))
 
 VERDE = (0.10, 1.0, 0.42)
 
@@ -76,49 +78,16 @@ monitor.rotation_euler = (math.radians(6), 0, math.radians(-16))
 placa("moldura", 4.3, 2.55, 0.1, 0.12, m_moldura, pai=monitor)
 placa("tela_fundo", 4.16, 2.41, 0.02, 0.09, m_tela, loc=(0, -0.052, 0), pai=monitor)
 MW, MH = 4.04, 2.339
-textura_plano("tela_ui", MW, MH, os.path.join(TX, "monitor.png"), modo="emis", forca=1.15, loc=(0, -0.064, 0), pai=monitor)
+textura_plano("tela_ui", MW, MH, hf("tela_monitor") or os.path.join(TX, "monitor.png"), modo="emis", forca=1.15, loc=(0, -0.064, 0), pai=monitor)
 for (dx, dz, lx, lz) in ((4.18, 0.012, 0, 1.215), (4.18, 0.012, 0, -1.215), (0.012, 2.43, 2.09, 0), (0.012, 2.43, -2.09, 0)):
     caixa("borda", dx, 0.01, dz, raio=0.004, mat=m_neon_fraco, loc=(lx, -0.07, lz), pai=monitor)
-
-# linha neon seguindo as velas da textura (mesmo gerador do monitor.html)
-def lehmer(seed):
-    s_ = seed
-    while True:
-        s_ = (s_ * 16807) % 2147483647
-        yield s_ / 2147483647
-r = lehmer(7)
-GW, GH, GX, GY = 1488, 834, 408, 347
-v = 0.55
-pts = []
-for i in range(46):
-    x = 16 + i * (GW - 80) / 46
-    o = v
-    v = min(0.9, max(0.15, v + (next(r) - 0.47) * 0.12))
-    next(r); next(r)  # hi, lo usam 2 sorteios
-    u = (GX + x + 9) / 2400.0
-    vv = (GY + v * GH) / 1390.0
-    pts.append(((u - 0.5) * MW, -0.085, (0.5 - vv) * MH))
-graf = linha("grafico", pts, 0.011, m_neon, pai=monitor)
-graf.data.bevel_factor_mapping_end = "SPLINE"
-anim(graf.data, "bevel_factor_end", [(112, 0.0, "QUART", "EASE_IN_OUT"), (200, 1.0)])
 
 # celular
 cel = vazio("celular", (2.35, -0.15, -0.05), pai=grupo)
 placa("cel_corpo", 0.95, 1.95, 0.09, 0.16, m_moldura, pai=cel)
 placa("cel_tela_fundo", 0.87, 1.87, 0.02, 0.12, m_tela, loc=(0, -0.047, 0), pai=cel)
 CW, CH = 0.84, 1.806
-textura_plano("cel_ui", CW, CH, os.path.join(TX, "celular.png"), modo="emis", forca=1.15, loc=(0, -0.059, 0), pai=cel)
-random.seed(4)
-pts2 = []
-v = 0.62
-for k in range(32):
-    v = min(0.92, max(0.12, v + random.uniform(-0.11, 0.09)))
-    u = (40 + 820 * k / 31) / 900.0
-    vv = (600 + v * 560) / 1935.0
-    pts2.append(((u - 0.5) * CW, -0.068, (0.5 - vv) * CH))
-g2 = linha("grafico_cel", pts2, 0.007, m_neon, pai=cel)
-g2.data.bevel_factor_mapping_end = "SPLINE"
-anim(g2.data, "bevel_factor_end", [(124, 0.0, "QUART", "EASE_IN_OUT"), (196, 1.0)])
+textura_plano("cel_ui", CW, CH, hf("tela_celular") or os.path.join(TX, "celular.png"), modo="emis", forca=1.15, loc=(0, -0.059, 0), pai=cel)
 anim(cel, "location", [(104, (3.2, -0.15, -2.6), "EXPO", "EASE_OUT"), (140, (2.35, -0.15, -0.05))])
 anim(cel, "rotation_euler", [(104, (math.radians(-40), 0, math.radians(30)), "EXPO", "EASE_OUT"), (142, (math.radians(4), 0, math.radians(14)))])
 

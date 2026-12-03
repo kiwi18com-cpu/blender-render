@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=2400, height=1390" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<style>
+@font-face { font-family: "M"; src: url("assets/Montserrat-VF.ttf"); font-weight: 100 900; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root { --verde: #2EF28B; --verm: #ff4d5e; --fundo: #04100b; --linha: rgba(46,242,139,.14); --texto: #e6f2ea; --apagado: #6f8a7c; }
+html, body { width: 2400px; height: 1390px; overflow: hidden; background: var(--fundo); }
+#tela { position: relative; width: 2400px; height: 1390px; overflow: hidden; background: var(--fundo); color: var(--texto); font-family: "M", sans-serif; -webkit-font-smoothing: antialiased; }
+.abs { position: absolute; }
+#topo { left: 0; top: 0; width: 2400px; height: 120px; border-bottom: 2px solid var(--linha); display: flex; align-items: center; padding: 0 56px; gap: 56px; }
+.logo { display: flex; align-items: center; gap: 18px; font-size: 42px; font-weight: 800; letter-spacing: -1px; }
+.logo i { width: 54px; height: 54px; border-radius: 16px; background: linear-gradient(140deg, #5dffb0, #0fa85a); box-shadow: 0 0 30px rgba(46,242,139,.45); display: inline-block; position: relative; }
+.logo i::after { content: ""; position: absolute; left: 20px; top: 15px; border-left: 20px solid #04100b; border-top: 12px solid transparent; border-bottom: 12px solid transparent; }
+.logo b { color: var(--verde); }
+.abas { display: flex; gap: 46px; font-size: 30px; font-weight: 600; color: var(--apagado); }
+.abas .on { color: var(--texto); position: relative; }
+.abas .on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -40px; height: 4px; border-radius: 2px; background: var(--verde); box-shadow: 0 0 14px var(--verde); }
+.busca { margin-left: auto; width: 420px; height: 64px; border-radius: 32px; background: #0b1d14; border: 2px solid var(--linha); color: var(--apagado); font-size: 26px; display: flex; align-items: center; padding: 0 28px; }
+.bt { height: 68px; padding: 0 38px; border-radius: 34px; background: var(--verde); color: #03140b; font-weight: 800; font-size: 28px; display: flex; align-items: center; box-shadow: 0 0 34px rgba(46,242,139,.5); }
+.av { width: 64px; height: 64px; border-radius: 50%; background: linear-gradient(135deg, #2c4a3b, #142a20); border: 3px solid var(--verde); }
+#lado { left: 0; top: 122px; width: 345px; height: 1268px; border-right: 2px solid var(--linha); padding: 40px 34px; }
+#lado h4, #dir h4 { font-size: 22px; letter-spacing: .2em; color: var(--apagado); font-weight: 700; margin-bottom: 28px; }
+.jogo { display: flex; align-items: center; gap: 14px; margin-bottom: 30px; font-size: 23px; font-weight: 600; white-space: nowrap; }
+.jogo i { width: 46px; height: 46px; border-radius: 14px; display: inline-block; flex: none; }
+.jogo span { flex: 1; } .jogo em { font-style: normal; font-size: 19px; color: var(--verde); font-weight: 700; }
+#cab { left: 390px; top: 160px; }
+#cab p { font-size: 28px; color: var(--apagado); font-weight: 600; }
+#cab h1 { font-size: 88px; font-weight: 800; letter-spacing: -3px; line-height: 1.05; margin-top: 8px; display: flex; align-items: center; }
+#cab h1 .n { display: inline-block; min-width: 128px; text-align: right; font-variant-numeric: tabular-nums; }
+#chip { font-size: 40px; font-weight: 700; color: #03140b; background: var(--verde); border-radius: 14px; padding: 6px 18px; margin-left: 22px; letter-spacing: 0; box-shadow: 0 0 24px rgba(46,242,139,.5); }
+#tempos { left: 1360px; top: 228px; display: flex; gap: 14px; }
+#tempos div { width: 86px; height: 56px; border-radius: 14px; border: 2px solid var(--linha); font-size: 24px; font-weight: 700; color: var(--apagado); display: flex; align-items: center; justify-content: center; }
+#tempos .on { background: rgba(46,242,139,.12); color: var(--verde); border-color: rgba(46,242,139,.5); }
+#graf { left: 408px; top: 347px; width: 1488px; height: 834px; }
+#graf .gh { position: absolute; left: 0; right: 0; height: 2px; background: rgba(46,242,139,.10); }
+#graf .gv { position: absolute; top: 0; bottom: 0; width: 2px; background: rgba(46,242,139,.10); }
+#graf .eix { position: absolute; right: 8px; font-size: 22px; font-weight: 600; color: #4d6a5b; }
+.vela { position: absolute; width: 18px; }
+.vela .p { position: absolute; left: 8px; width: 2px; }
+.vela .c { position: absolute; left: 0; width: 18px; border-radius: 4px; }
+#svg { position: absolute; left: 0; top: 0; width: 1488px; height: 834px; overflow: visible; }
+#ponto { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; background: #c8ffe0; box-shadow: 0 0 22px 8px rgba(46,242,139,.8); }
+#preco { position: absolute; padding: 6px 14px; border-radius: 10px; background: var(--verde); color: #03140b; font-size: 24px; font-weight: 800; margin: -22px 0 0 26px; box-shadow: 0 0 20px rgba(46,242,139,.6); white-space: nowrap; }
+#dir { left: 1968px; top: 140px; width: 400px; height: 1230px; border-left: 2px solid var(--linha); padding: 30px 0 0 40px; }
+.srv { margin-bottom: 30px; }
+.srv div { display: flex; justify-content: space-between; font-size: 25px; font-weight: 600; margin-bottom: 12px; }
+.srv div em { font-style: normal; color: var(--verde); font-weight: 700; }
+.srv u { display: block; height: 10px; border-radius: 5px; background: #10251a; overflow: hidden; text-decoration: none; }
+.srv u b { display: block; height: 100%; width: 100%; border-radius: 5px; background: linear-gradient(90deg, #12a85c, var(--verde)); box-shadow: 0 0 10px var(--verde); transform-origin: 0 50%; }
+#rodape { left: 390px; top: 1260px; width: 1540px; height: 96px; overflow: hidden; border-top: 2px solid var(--linha); }
+#fita { position: absolute; top: 0; height: 96px; display: flex; gap: 60px; align-items: center; font-size: 25px; font-weight: 700; color: var(--apagado); white-space: nowrap; }
+#fita em { font-style: normal; color: var(--verde); margin-left: 10px; } #fita .v { color: var(--verm); }
+</style>
+</head>
+<body>
+<div id="tela" data-composition-id="main" data-start="0" data-duration="7.9833" data-width="2400" data-height="1390">
+  <div id="topo" class="abs">
+    <div class="logo"><i></i>nuvem<b>play</b></div>
+    <div class="abas"><span class="on">Ao vivo</span><span>Jogos</span><span>Biblioteca</span><span>Conquistas</span></div>
+    <div class="busca">Buscar jogos, amigos…</div>
+    <div class="bt">Jogar agora</div>
+    <div class="av"></div>
+  </div>
+  <div id="lado" class="abs">
+    <h4>JOGANDO</h4>
+    <div class="jogo"><i style="background:linear-gradient(135deg,#ff9a3c,#c2410c)"></i><span>Velocidade X</span><em>12ms</em></div>
+    <div class="jogo"><i style="background:linear-gradient(135deg,#7c5cff,#3b1fb3)"></i><span>Reino Caído</span><em>15ms</em></div>
+    <div class="jogo"><i style="background:linear-gradient(135deg,#2ee6ff,#0b6fa8)"></i><span>Órbita 9</span><em>9ms</em></div>
+    <div class="jogo"><i style="background:linear-gradient(135deg,#ff4d8d,#a3124a)"></i><span>Arena Neon</span><em>18ms</em></div>
+    <div class="jogo"><i style="background:linear-gradient(135deg,#d9ff3c,#5e8a0b)"></i><span>Fazenda Sol</span><em>11ms</em></div>
+    <div class="jogo"><i style="background:linear-gradient(135deg,#ffd23c,#b07a06)"></i><span>Grand Rua</span><em>14ms</em></div>
+    <h4 style="margin-top:60px">AMIGOS ONLINE</h4>
+    <div class="jogo"><i style="border-radius:50%;background:#1e3a2c;border:3px solid var(--verde)"></i><span>Ana</span></div>
+    <div class="jogo"><i style="border-radius:50%;background:#1e3a2c;border:3px solid var(--verde)"></i><span>Leo</span></div>
+    <div class="jogo"><i style="border-radius:50%;background:#1e3a2c;border:3px solid #33453c"></i><span style="color:var(--apagado)">Bia</span></div>
+  </div>
+  <div id="cab" class="abs"><p>Desempenho da sua sessão</p><h1>4K · <span class="n" id="fps">0</span>&nbsp;FPS<span id="chip">+18,4%</span></h1></div>
+  <div id="tempos" class="abs"><div>1H</div><div class="on">1D</div><div>1S</div><div>1M</div><div>1A</div></div>
+  <div id="graf" class="abs"><svg id="svg" viewBox="0 0 1488 834"></svg><div id="ponto"></div><div id="preco">120 FPS</div></div>
+  <div id="dir" class="abs">
+    <h4>SERVIDORES</h4>
+    <div class="srv"><div>São Paulo <em>9 ms</em></div><u><b data-w=".92"></b></u></div>
+    <div class="srv"><div>Rio de Janeiro <em>12 ms</em></div><u><b data-w=".84"></b></u></div>
+    <div class="srv"><div>Fortaleza <em>21 ms</em></div><u><b data-w=".66"></b></u></div>
+    <div class="srv"><div>Porto Alegre <em>17 ms</em></div><u><b data-w=".74"></b></u></div>
+    <div class="srv"><div>Miami <em>88 ms</em></div><u><b data-w=".31"></b></u></div>
+    <h4 style="margin-top:56px">ESTA SEMANA</h4>
+    <div class="srv"><div>Horas jogadas <em>31h</em></div></div>
+    <div class="srv"><div>Conquistas <em>+14</em></div></div>
+    <div class="srv"><div>Jogos novos <em>6</em></div></div>
+  </div>
+  <div id="rodape" class="abs"><div id="fita"></div></div>
+</div>
+<script>
+// a tela so aparece a partir de ~3,5 s (chicote da camera); a interface "acorda" ai.
+const T0 = 3.55;
+const G = document.getElementById("graf"), W = 1488, H = 834;
+for (let i = 0; i <= 6; i++) { const d = document.createElement("div"); d.className = "gh"; d.style.top = Math.round(i * H / 6) + "px"; G.appendChild(d); }
+for (let i = 0; i <= 10; i++) { const d = document.createElement("div"); d.className = "gv"; d.style.left = Math.round(i * W / 10) + "px"; G.appendChild(d); }
+["120", "100", "80", "60", "40", "20"].forEach((t, i) => { const d = document.createElement("div"); d.className = "eix"; d.style.top = (i * H / 6 + 8) + "px"; d.textContent = t; G.appendChild(d); });
+let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+let v = .62; const pts = [], velas = [];
+for (let i = 0; i < 46; i++) {
+  const x = 16 + i * (W - 80) / 46, o = v; v = Math.min(.88, Math.max(.12, v + (r() - .5) * .12 - .012));
+  const hi = Math.min(o, v) - r() * .05, lo = Math.max(o, v) + r() * .05, sobe = v < o;
+  const e = document.createElement("div"); e.className = "vela";
+  e.style.left = x + "px"; e.style.top = (hi * H) + "px"; e.style.height = ((lo - hi) * H) + "px";
+  const cor = sobe ? "rgba(46,242,139,.6)" : "rgba(255,77,94,.6)";
+  e.innerHTML = `<div class="p" style="top:0;bottom:0;background:${cor}"></div><div class="c" style="top:${(Math.min(o, v) - hi) * H}px;height:${Math.max(4, Math.abs(o - v) * H)}px;background:${cor}"></div>`;
+  G.insertBefore(e, document.getElementById("svg")); velas.push(e);
+  pts.push([x + 9, v * H]);
+}
+// linha suave (Catmull-Rom -> Bezier) com brilho
+let d = `M${pts[0][0]},${pts[0][1]}`;
+for (let i = 0; i < pts.length - 1; i++) {
+  const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
+  d += ` C${p1[0] + (p2[0] - p0[0]) / 6},${p1[1] + (p2[1] - p0[1]) / 6} ${p2[0] - (p3[0] - p1[0]) / 6},${p2[1] - (p3[1] - p1[1]) / 6} ${p2[0]},${p2[1]}`;
+}
+const NS = "http://www.w3.org/2000/svg", svg = document.getElementById("svg");
+svg.innerHTML = `<defs><linearGradient id="ar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2EF28B" stop-opacity=".28"/><stop offset="1" stop-color="#2EF28B" stop-opacity="0"/></linearGradient>
+<clipPath id="cl"><rect id="clr" x="0" y="0" width="0" height="834"/></clipPath>
+<filter id="gl" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9"/></filter></defs>
+<g clip-path="url(#cl)"><path d="${d} L${pts[pts.length - 1][0]},834 L${pts[0][0]},834 Z" fill="url(#ar)"/></g>
+<path id="lb" d="${d}" fill="none" stroke="#2EF28B" stroke-width="14" stroke-linecap="round" filter="url(#gl)" opacity=".9"/>
+<path id="l" d="${d}" fill="none" stroke="#c8ffe0" stroke-width="5" stroke-linecap="round"/>`;
+const L = document.getElementById("l"), LB = document.getElementById("lb"), comp = L.getTotalLength();
+[L, LB].forEach(p => { p.style.strokeDasharray = comp; p.style.strokeDashoffset = comp; });
+const ponto = document.getElementById("ponto"), preco = document.getElementById("preco");
+// fita do rodape
+const fita = document.getElementById("fita");
+const itens = '<span>GAME PASS<em>▲ 4,2%</em></span><span>NUVEM<em>▲ 12,8%</em></span><span>CONSOLES<em>▲ 1,1%</em></span><span>PC<span class="v"> ▼ 0,6%</span></span><span>PORTÁTEIS<em>▲ 7,3%</em></span>';
+fita.innerHTML = itens + itens + itens;
+
+const tl = gsap.timeline({ paused: true, defaults: { immediateRender: false } });
+gsap.set(velas, { opacity: 0, scaleY: 0.2, transformOrigin: "50% 50%" });
+gsap.set(".srv u b", { scaleX: 0 });
+gsap.set([ponto, preco], { opacity: 0 });
+// 0..T0: tela ja "ligada" mas parada (a camera nao ve)
+tl.to(velas, { opacity: 1, scaleY: 1, duration: .35, ease: "power2.out", stagger: .045 }, T0 + .05);
+const prog = { p: 0 };
+tl.to(prog, { p: 1, duration: 3.0, ease: "power2.inOut", onUpdate: () => {
+  const off = comp * (1 - prog.p);
+  L.style.strokeDashoffset = off; LB.style.strokeDashoffset = off;
+  const pt = L.getPointAtLength(comp * prog.p);
+  ponto.style.left = pt.x + "px"; ponto.style.top = pt.y + "px"; preco.style.left = pt.x + "px"; preco.style.top = pt.y + "px";
+  document.getElementById("clr").setAttribute("width", pt.x);
+} }, T0 + .15);
+tl.to([ponto, preco], { opacity: 1, duration: .25 }, T0 + .2);
+const n = { v: 0 }, fps = document.getElementById("fps");
+tl.to(n, { v: 120, duration: 1.6, ease: "power3.out", onUpdate: () => fps.textContent = Math.round(n.v) }, T0);
+tl.fromTo("#chip", { scale: .6, opacity: 0 }, { scale: 1, opacity: 1, duration: .5, ease: "back.out(2)" }, T0 + 1.2);
+document.querySelectorAll(".srv u b").forEach((b, i) => tl.to(b, { scaleX: +b.dataset.w, duration: .9, ease: "power3.out" }, T0 + .3 + i * .12));
+tl.fromTo(fita, { x: 0 }, { x: -1400, duration: 7.98, ease: "none" }, 0);
+tl.to({}, { duration: .01 }, 7.97);
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = tl;
+</script>
+</body>
+</html>
