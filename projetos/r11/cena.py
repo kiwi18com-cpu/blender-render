@@ -8,7 +8,7 @@ from comum import *
 
 TX = os.path.join(AQUI_P, "texturas", "out")
 FIM = 240
-s = preparar(FIM, olhar="None", desfoque_mov=0.6, exposicao=0.3)
+s = preparar(FIM, olhar="None", desfoque_mov=0.6, exposicao=-1.3)
 s.view_settings.view_transform = "Standard"
 mundo_degrade([(0.0, (0.80, 0.82, 0.86)), (1.0, (0.74, 0.77, 0.82))], luz=(0.9, 0.93, 1.0), forca_luz=0.75, angulo=90)
 compositor(brilho=-0.9, limiar=1.5, tamanho=6, dispersao=0.005, vinheta=0.12)
