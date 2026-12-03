@@ -1,0 +1,111 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: "M"; src: url("../../../fontes/Montserrat-VF.ttf"); font-weight: 100 900; }
+@font-face { font-family: "A"; src: url("../../../fontes/Anton-Regular.ttf"); }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+/* 450 px por metro; pagina 6,6 x 28 m; topo da pagina = z 4,4 */
+html, body { width: 2970px; height: 12600px; overflow: hidden; background: #f4f6fa; font-family: "M", sans-serif; color: #11131c; -webkit-font-smoothing: antialiased; }
+.b { position: absolute; }
+.t { font-weight: 800; letter-spacing: -.02em; line-height: 1; white-space: nowrap; }
+.it { font-style: italic; transform: skewX(-9deg); transform-origin: left bottom; }
+.cinza { color: #8b90a6; }
+.card { border-radius: 70px; background: #fff; box-shadow: 0 40px 90px rgba(40,60,120,.12), 0 4px 10px rgba(40,60,120,.06); }
+.azul { border-radius: 70px; background: linear-gradient(160deg, #3d86ff 0%, #2a63ff 55%, #1c48e8 100%); box-shadow: 0 40px 90px rgba(30,80,255,.28); }
+.claro { background: linear-gradient(160deg, #e9f2ff, #d5e6ff); border-radius: 60px; }
+.lin { height: 26px; border-radius: 13px; background: #e2e6f0; }
+.lin.w { background: rgba(255,255,255,.75); }
+.pilbt { border-radius: 999px; display: flex; align-items: center; justify-content: center; font-weight: 800; }
+</style></head><body>
+<div id="p"></div>
+<script>
+const P = document.getElementById("p"), K = 450;
+function b(x, z, w, h, cls, html, style) {
+  const e = document.createElement("div");
+  e.className = "b " + (cls || "");
+  e.style.left = ((x + 3.3) * K) + "px"; e.style.top = ((4.4 - z) * K) + "px";
+  if (w) e.style.width = (w * K) + "px"; if (h) e.style.height = (h * K) + "px";
+  if (html) e.innerHTML = html; if (style) e.setAttribute("style", e.getAttribute("style") + ";" + style);
+  P.appendChild(e); return e;
+}
+function txt(x, z, tam, s, cls, style) { return b(x, z, 0, 0, "t " + (cls || ""), s, "font-size:" + (tam * K) + "px;" + (style || "")); }
+function centro(z, tam, s, cls, style) { return b(-3.3, z, 6.6, 0, "t " + (cls || ""), s, "text-align:center;font-size:" + (tam * K) + "px;" + (style || "")); }
+
+// ---- topo
+b(-0.62, 4.15, 1.24, 0.3, "card pilbt", "<span style='display:inline-block;width:80px;height:80px;border-radius:50%;background:#2a63ff;margin-right:34px'></span>Novidade", "font-size:58px;border-radius:999px");
+centro(3.62, 0.46, "Seu canal,");
+centro(3.08, 0.46, "outro nível");
+// o hero e um bloco 3D por cima (z 2,45 .. -0,45): aqui so a sombra macia dele
+b(-2.45, 2.45, 4.9, 2.9, "", "", "border-radius:120px;box-shadow:0 70px 140px rgba(30,80,255,.22)");
+
+// ---- planos
+txt(-3.0, -0.95, 0.32, "Planos simples", "it");
+txt(0.4, -1.0, 0.1, "Comece de graça. Cresça sem limite.", "cinza", "font-weight:600");
+["Básico", "Pro", "Estúdio"].forEach((n, k) => {
+  const x = -2.825 + k * 1.95;
+  b(x, -1.6, 1.75, 1.5, "azul", "");
+  b(x + 0.62, -1.82, 0.5, 0.42, "", "", "border-radius:40px;background:rgba(255,255,255,.95);box-shadow:0 20px 40px rgba(0,30,120,.25)");
+  txt(x + 0.2, -2.45, 0.14, n, "", "color:#fff");
+  b(x + 0.2, -2.72, 1.2, 0.06, "lin w");
+  b(x + 0.2, -2.86, 0.9, 0.06, "lin w");
+});
+
+// ---- categorias (as pilulas coloridas sao 3D)
+centro(-3.75, 0.36, "Categorias?", "it", "transform:none;font-style:italic");
+centro(-4.22, 0.36, "Feito pra você!", "it", "transform:none;font-style:italic");
+
+// ---- recursos
+txt(-3.0, -6.05, 0.3, "Recursos que", "it");
+txt(-3.0, -6.5, 0.3, "você vai amar.", "it");
+[1.6, 1.4, 1.2, 1.0].forEach((w, k) => b(-3.0, -7.15 - k * 0.24, w, 0.06, "lin"));
+b(0.3, -6.0, 2.6, 2.0, "azul", "");
+["Cortes automáticos", "Legendas que prendem", "Thumbs que chamam"].forEach((n, k) => {
+  const z = -6.2 - k * 0.55;
+  b(0.5, z, 2.2, 0.42, "card", "", "border-radius:40px");
+  b(0.62, z - 0.09, 0.24, 0.24, "", "", "border-radius:50%;background:" + ["#2a63ff", "#11131c", "#9cc4ff"][k]);
+  txt(0.98, z - 0.15, 0.1, n, "", "font-weight:700");
+});
+
+// ---- faixa
+b(-3.1, -8.4, 6.2, 2.6, "azul", "");
+centro(-8.62, 0.3, "Por que todo mundo ama", "", "color:#fff");
+for (let k = 0; k < 3; k++) {
+  const x = -2.825 + k * 1.95;
+  b(x, -9.25, 1.75, 1.45, "card", "", "border-radius:50px");
+  b(x + 0.15, -9.42, 0.26, 0.26, "", "", "border-radius:50%;background:#2a63ff");
+  txt(x + 0.5, -9.5, 0.085, ["Ana · 120 mil", "Leo · 48 mil", "Bia · 310 mil"][k], "", "font-weight:700");
+  b(x + 0.15, -9.9, 1.4, 0.055, "lin"); b(x + 0.15, -10.05, 1.2, 0.055, "lin"); b(x + 0.15, -10.2, 1.3, 0.055, "lin");
+  txt(x + 0.15, -10.38, 0.09, "★★★★★", "", "color:#ffb020");
+}
+
+// ---- ferramentas (os icones pretos sao 3D)
+centro(-11.6, 0.3, "Funciona com tudo...", "it", "transform:none;font-style:italic");
+
+// ---- perguntas
+txt(-3.0, -13.45, 0.28, "Perguntas", "it");
+txt(-3.0, -13.8, 0.28, "frequentes", "it");
+["Quanto tempo leva?", "Posso pedir ajuste?", "Funciona pra Shorts?", "Como eu pago?"].forEach((q, k) => {
+  const z = -13.45 - k * 0.42;
+  txt(-0.4, z, 0.11, q, "", "font-weight:700");
+  txt(2.7, z, 0.11, "+", "cinza");
+  b(-0.4, z - 0.24, 3.4, 0.012, "", "", "background:#dfe3ec");
+});
+
+// ---- precos
+txt(-3.0, -15.45, 0.3, "Preços", "it");
+[["Grátis", "R$ 0"], ["Pro", "R$ 30"], ["Estúdio", "R$ 100"]].forEach(([n, v], k) => {
+  const x = -2.825 + k * 1.95, dest = k === 1;
+  b(x, -15.85, 1.75, 2.4, dest ? "azul" : "card", "");
+  const cor = dest ? "#fff" : "#11131c";
+  txt(x + 0.18, -16.05, 0.1, n, "", "font-weight:700;color:" + cor);
+  txt(x + 0.18, -16.27, 0.3, v, "", "color:" + cor);
+  b(x + 0.18, -16.75, 1.39, 0.22, "pilbt", "Assinar", "font-size:" + (0.085 * K) + "px;background:" + (dest ? "#fff" : "#11131c") + ";color:" + (dest ? "#2a63ff" : "#fff"));
+  for (let j = 0; j < 4; j++) b(x + 0.18, -17.2 - j * 0.24, 1.2 - j * 0.1, 0.05, dest ? "lin w" : "lin");
+});
+
+// ---- rodape
+b(-3.3, -18.6, 6.6, 5.0, "", "", "background:linear-gradient(180deg,#4d92ff 0%,#2a63ff 45%,#1638d6 100%);border-radius:90px 90px 0 0");
+b(-3.3, -19.0, 6.6, 0, "", "EDIT", "text-align:center;font-family:A;font-size:" + (2.9 * K) + "px;line-height:1;color:#fff;letter-spacing:.02em;text-shadow:0 30px 80px rgba(0,20,120,.35)");
+["Sobre", "Planos", "Contato", "Termos"].forEach((n, k) => txt(-2.4 + k * 1.3, -22.9, 0.09, n, "", "color:rgba(255,255,255,.85);font-weight:600"));
+</script>
+</body></html>

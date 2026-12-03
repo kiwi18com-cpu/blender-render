@@ -1,0 +1,13 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css">
+<style>
+body { width: 1200px; height: 320px; display: flex; align-items: center; justify-content: center; }
+#t { font-size: 150px; font-weight: 800; letter-spacing: -3px; color: #03140b; }
+</style></head><body><div id="t"></div>
+<script>
+const q = new URLSearchParams(location.search);
+const t = document.getElementById("t");
+t.textContent = q.get("t") || "NA NUVEM";
+if (q.get("cor")) t.style.color = "#" + q.get("cor");
+if (q.get("tam")) t.style.fontSize = q.get("tam") + "px";
+</script></body></html>

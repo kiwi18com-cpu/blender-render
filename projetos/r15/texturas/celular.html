@@ -1,0 +1,39 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css">
+<style>
+body { width: 900px; height: 1935px; background: var(--fundo); color: var(--texto); }
+#st { left: 60px; top: 40px; width: 780px; display: flex; justify-content: space-between; font-size: 34px; font-weight: 700; }
+#ilha { left: 330px; top: 34px; width: 240px; height: 62px; border-radius: 31px; background: #000; }
+#tit { left: 60px; top: 160px; }
+#tit p { font-size: 34px; color: var(--apagado); font-weight: 600; }
+#tit h1 { font-size: 104px; font-weight: 800; letter-spacing: -3px; margin-top: 6px; }
+#tit span { display: inline-block; margin-top: 14px; font-size: 32px; font-weight: 800; color: #03140b; background: var(--verde); border-radius: 12px; padding: 6px 16px; box-shadow: 0 0 22px rgba(46,242,139,.5); }
+#graf { left: 40px; top: 600px; width: 820px; height: 560px; }
+#tempos { left: 60px; top: 1200px; display: flex; gap: 14px; }
+#tempos div { width: 120px; height: 66px; border-radius: 16px; border: 2px solid var(--linha); font-size: 28px; font-weight: 700; color: var(--apagado); display: flex; align-items: center; justify-content: center; }
+#tempos .on { background: rgba(46,242,139,.12); color: var(--verde); border-color: rgba(46,242,139,.5); }
+#lista { left: 60px; top: 1330px; width: 780px; }
+.l { display: flex; align-items: center; gap: 24px; padding: 26px 0; border-bottom: 2px solid var(--linha); font-size: 34px; font-weight: 600; }
+.l i { width: 76px; height: 76px; border-radius: 20px; display: inline-block; }
+.l span { flex: 1; } .l em { font-style: normal; color: var(--verde); font-weight: 700; font-size: 30px; }
+#bt { left: 60px; top: 1760px; width: 780px; height: 110px; border-radius: 55px; background: var(--verde); color: #03140b; font-size: 40px; font-weight: 800; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 40px rgba(46,242,139,.5); }
+</style></head><body>
+<div id="st" class="abs"><span>9:41</span><span>5G ▮▮▮</span></div>
+<div id="ilha" class="abs"></div>
+<div id="tit" class="abs"><p>Sessão na nuvem</p><h1>68 FPS</h1><span>▲ estável</span></div>
+<canvas id="graf" class="abs" width="820" height="560"></canvas>
+<div id="tempos" class="abs"><div>1H</div><div class="on">1D</div><div>1S</div><div>1M</div><div>1A</div></div>
+<div id="lista" class="abs">
+  <div class="l"><i style="background:linear-gradient(135deg,#ff9a3c,#c2410c)"></i><span>Velocidade X</span><em>12ms</em></div>
+  <div class="l"><i style="background:linear-gradient(135deg,#7c5cff,#3b1fb3)"></i><span>Reino Caído</span><em>15ms</em></div>
+  <div class="l"><i style="background:linear-gradient(135deg,#2ee6ff,#0b6fa8)"></i><span>Órbita 9</span><em>9ms</em></div>
+</div>
+<div id="bt" class="abs">Continuar jogando</div>
+<script>
+const c = document.getElementById("graf"), g = c.getContext("2d"), W = c.width, H = c.height;
+g.strokeStyle = "rgba(46,242,139,.10)"; g.lineWidth = 2;
+for (let i = 0; i <= 4; i++) { const y = Math.round(i * H / 4) + .5; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, "rgba(46,242,139,.16)"); gr.addColorStop(1, "rgba(46,242,139,0)");
+g.fillStyle = gr; g.fillRect(0, 0, W, H);
+</script>
+</body></html>

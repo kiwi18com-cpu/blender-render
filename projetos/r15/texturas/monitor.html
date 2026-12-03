@@ -1,0 +1,94 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css">
+<style>
+body { width: 2400px; height: 1390px; background: var(--fundo); color: var(--texto); }
+#topo { left: 0; top: 0; width: 2400px; height: 120px; border-bottom: 2px solid var(--linha); display: flex; align-items: center; padding: 0 56px; gap: 56px; }
+.logo { display: flex; align-items: center; gap: 18px; font-size: 42px; font-weight: 800; letter-spacing: -1px; }
+.logo i { width: 54px; height: 54px; border-radius: 16px; background: linear-gradient(140deg, #5dffb0, #0fa85a); box-shadow: 0 0 30px rgba(46,242,139,.45); display: inline-block; position: relative; }
+.logo i::after { content: ""; position: absolute; left: 20px; top: 15px; border-left: 20px solid #04100b; border-top: 12px solid transparent; border-bottom: 12px solid transparent; }
+.logo b { color: var(--verde); font-weight: 800; }
+.abas { display: flex; gap: 46px; font-size: 30px; font-weight: 600; color: var(--apagado); }
+.abas .on { color: var(--texto); position: relative; }
+.abas .on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -40px; height: 4px; border-radius: 2px; background: var(--verde); box-shadow: 0 0 14px var(--verde); }
+.busca { margin-left: auto; width: 420px; height: 64px; border-radius: 32px; background: #0b1d14; border: 2px solid var(--linha); color: var(--apagado); font-size: 26px; display: flex; align-items: center; padding: 0 28px; }
+.bt { height: 68px; padding: 0 38px; border-radius: 34px; background: var(--verde); color: #03140b; font-weight: 800; font-size: 28px; display: flex; align-items: center; box-shadow: 0 0 34px rgba(46,242,139,.5); }
+.av { width: 64px; height: 64px; border-radius: 50%; background: linear-gradient(135deg, #2c4a3b, #142a20); border: 3px solid var(--verde); }
+#lado { left: 0; top: 122px; width: 345px; height: 1268px; border-right: 2px solid var(--linha); padding: 40px 34px; }
+#lado h4 { font-size: 22px; letter-spacing: .2em; color: var(--apagado); font-weight: 700; margin-bottom: 28px; }
+.jogo { display: flex; align-items: center; gap: 14px; margin-bottom: 30px; font-size: 23px; font-weight: 600; white-space: nowrap; }
+.jogo i { width: 46px; height: 46px; flex: none; border-radius: 14px; display: inline-block; }
+.jogo span { flex: 1; } .jogo em { font-style: normal; font-size: 19px; color: var(--verde); font-weight: 700; }
+#cab { left: 390px; top: 160px; }
+#cab p { font-size: 28px; color: var(--apagado); font-weight: 600; }
+#cab h1 { font-size: 88px; font-weight: 800; letter-spacing: -3px; line-height: 1.05; margin-top: 8px; }
+#cab h1 span { font-size: 40px; font-weight: 700; color: #03140b; background: var(--verde); border-radius: 14px; padding: 6px 18px; vertical-align: middle; margin-left: 22px; letter-spacing: 0; box-shadow: 0 0 24px rgba(46,242,139,.5); }
+#tempos { left: 1360px; top: 228px; display: flex; gap: 14px; }
+#tempos div { width: 86px; height: 56px; border-radius: 14px; border: 2px solid var(--linha); font-size: 24px; font-weight: 700; color: var(--apagado); display: flex; align-items: center; justify-content: center; }
+#tempos .on { background: rgba(46,242,139,.12); color: var(--verde); border-color: rgba(46,242,139,.5); }
+#graf { left: 408px; top: 347px; width: 1488px; height: 834px; }
+#dir { left: 1968px; top: 140px; width: 400px; height: 1230px; border-left: 2px solid var(--linha); padding: 30px 0 0 40px; }
+#dir h4 { font-size: 22px; letter-spacing: .2em; color: var(--apagado); font-weight: 700; margin-bottom: 26px; }
+.srv { margin-bottom: 30px; }
+.srv div { display: flex; justify-content: space-between; font-size: 25px; font-weight: 600; margin-bottom: 12px; }
+.srv div em { font-style: normal; color: var(--verde); font-weight: 700; }
+.srv u { display: block; height: 10px; border-radius: 5px; background: #10251a; overflow: hidden; text-decoration: none; }
+.srv u b { display: block; height: 100%; border-radius: 5px; background: linear-gradient(90deg, #12a85c, var(--verde)); box-shadow: 0 0 10px var(--verde); }
+#rodape { left: 390px; top: 1260px; width: 1540px; height: 96px; display: flex; gap: 60px; align-items: center; font-size: 25px; font-weight: 700; color: var(--apagado); border-top: 2px solid var(--linha); }
+#rodape em { font-style: normal; color: var(--verde); margin-left: 10px; } #rodape .v { color: var(--verm); }
+</style></head><body>
+<div id="topo" class="abs">
+  <div class="logo"><i></i>nuvem<b>play</b></div>
+  <div class="abas"><span class="on">Ao vivo</span><span>Jogos</span><span>Biblioteca</span><span>Conquistas</span></div>
+  <div class="busca">Buscar jogos, amigos…</div>
+  <div class="bt">Jogar agora</div>
+  <div class="av"></div>
+</div>
+<div id="lado" class="abs">
+  <h4>JOGANDO</h4>
+  <div class="jogo"><i style="background:linear-gradient(135deg,#ff9a3c,#c2410c)"></i><span>Velocidade X</span><em>12ms</em></div>
+  <div class="jogo"><i style="background:linear-gradient(135deg,#7c5cff,#3b1fb3)"></i><span>Reino Caído</span><em>15ms</em></div>
+  <div class="jogo"><i style="background:linear-gradient(135deg,#2ee6ff,#0b6fa8)"></i><span>Órbita 9</span><em>9ms</em></div>
+  <div class="jogo"><i style="background:linear-gradient(135deg,#ff4d8d,#a3124a)"></i><span>Arena Neon</span><em>18ms</em></div>
+  <div class="jogo"><i style="background:linear-gradient(135deg,#d9ff3c,#5e8a0b)"></i><span>Fazenda Sol</span><em>11ms</em></div>
+  <div class="jogo"><i style="background:linear-gradient(135deg,#ffd23c,#b07a06)"></i><span>Grand Rua</span><em>14ms</em></div>
+  <h4 style="margin-top:60px">AMIGOS ONLINE</h4>
+  <div class="jogo"><i style="border-radius:50%;background:#1e3a2c;border:3px solid var(--verde)"></i><span>Ana</span></div>
+  <div class="jogo"><i style="border-radius:50%;background:#1e3a2c;border:3px solid var(--verde)"></i><span>Leo</span></div>
+  <div class="jogo"><i style="border-radius:50%;background:#1e3a2c;border:3px solid #33453c"></i><span style="color:var(--apagado)">Bia</span></div>
+</div>
+<div id="cab" class="abs"><p>Desempenho da sua sessão</p><h1>4K · 120 FPS<span>+18,4%</span></h1></div>
+<div id="tempos" class="abs"><div>1H</div><div class="on">1D</div><div>1S</div><div>1M</div><div>1A</div></div>
+<canvas id="graf" class="abs" width="1488" height="834"></canvas>
+<div id="dir" class="abs">
+  <h4>SERVIDORES</h4>
+  <div class="srv"><div>São Paulo <em>9 ms</em></div><u><b style="width:92%"></b></u></div>
+  <div class="srv"><div>Rio de Janeiro <em>12 ms</em></div><u><b style="width:84%"></b></u></div>
+  <div class="srv"><div>Fortaleza <em>21 ms</em></div><u><b style="width:66%"></b></u></div>
+  <div class="srv"><div>Porto Alegre <em>17 ms</em></div><u><b style="width:74%"></b></u></div>
+  <div class="srv"><div>Miami <em>88 ms</em></div><u><b style="width:31%"></b></u></div>
+  <h4 style="margin-top:56px">ESTA SEMANA</h4>
+  <div class="srv"><div>Horas jogadas <em>31h</em></div></div>
+  <div class="srv"><div>Conquistas <em>+14</em></div></div>
+  <div class="srv"><div>Jogos novos <em>6</em></div></div>
+</div>
+<div id="rodape" class="abs"><span>GAME PASS<em>▲ 4,2%</em></span><span>NUVEM<em>▲ 12,8%</em></span><span>CONSOLES<em>▲ 1,1%</em></span><span>PC<span class="v"> ▼ 0,6%</span></span><span>PORTÁTEIS<em>▲ 7,3%</em></span></div>
+<script>
+// grade + velas (a linha neon e 3D, por cima)
+const c = document.getElementById("graf"), g = c.getContext("2d"), W = c.width, H = c.height;
+g.strokeStyle = "rgba(46,242,139,.10)"; g.lineWidth = 2;
+for (let i = 0; i <= 6; i++) { const y = Math.round(i * H / 6) + .5; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+for (let i = 0; i <= 10; i++) { const x = Math.round(i * W / 10) + .5; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+g.font = "600 22px M"; g.fillStyle = "#4d6a5b";
+["120", "100", "80", "60", "40", "20"].forEach((t, i) => g.fillText(t, W - 54, i * H / 6 + 30));
+let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+let v = .55;
+for (let i = 0; i < 46; i++) {
+  const x = 16 + i * (W - 80) / 46, o = v; v = Math.min(.9, Math.max(.15, v + (r() - .47) * .12));
+  const hi = Math.min(o, v) - r() * .05, lo = Math.max(o, v) + r() * .05, sobe = v < o;
+  g.strokeStyle = g.fillStyle = sobe ? "rgba(46,242,139,.55)" : "rgba(255,77,94,.55)";
+  g.lineWidth = 2; g.beginPath(); g.moveTo(x + 9, hi * H); g.lineTo(x + 9, lo * H); g.stroke();
+  const y0 = Math.min(o, v) * H, h = Math.max(4, Math.abs(o - v) * H);
+  g.beginPath(); g.roundRect(x, y0, 18, h, 4); g.fill();
+}
+</script>
+</body></html>

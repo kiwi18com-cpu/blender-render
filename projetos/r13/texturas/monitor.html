@@ -1,0 +1,58 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css">
+<style>
+body { width: 2400px; height: 1440px; background: #f3f4fb; color: #1d2140; }
+#lado { left: 30px; top: 30px; width: 380px; height: 1380px; border-radius: 40px; background: #fff; box-shadow: 0 10px 40px rgba(60,70,140,.08); padding: 50px 40px; }
+.logo { display: flex; align-items: center; gap: 18px; font-size: 40px; font-weight: 800; margin-bottom: 70px; }
+.logo i { width: 56px; height: 56px; border-radius: 18px; background: linear-gradient(135deg, #7c5cff, #2e8bff); display: inline-block; }
+.nav { display: flex; align-items: center; gap: 22px; font-size: 30px; font-weight: 600; color: #7a7f9e; padding: 22px 24px; border-radius: 22px; margin-bottom: 8px; }
+.nav i { width: 34px; height: 34px; border-radius: 10px; border: 4px solid currentColor; display: inline-block; }
+.nav.on { background: #eef1ff; color: #3d5bff; }
+#cab { left: 450px; top: 30px; width: 1920px; height: 150px; border-radius: 40px; background: #fff; box-shadow: 0 10px 40px rgba(60,70,140,.08); display: flex; align-items: center; padding: 0 50px; }
+#cab h1 { font-size: 52px; font-weight: 800; letter-spacing: -1px; }
+#cab p { margin-left: 30px; font-size: 28px; color: #9aa0bf; font-weight: 600; }
+.avs { margin-left: auto; display: flex; }
+.avs i { width: 74px; height: 74px; border-radius: 50%; border: 5px solid #fff; margin-left: -18px; display: inline-block; }
+#graf { left: 450px; top: 220px; width: 1060px; height: 820px; border-radius: 40px; background: #fff; box-shadow: 0 10px 40px rgba(60,70,140,.08); padding: 44px 50px; }
+#graf h2 { font-size: 38px; font-weight: 800; } #graf p { font-size: 26px; color: #9aa0bf; font-weight: 600; margin-top: 8px; }
+#graf .eixo { position: absolute; left: 50px; right: 50px; top: 700px; height: 3px; background: #e6e8f5; }
+#graf .rot { position: absolute; top: 726px; left: 0; right: 0; display: flex; justify-content: space-around; padding: 0 60px; font-size: 24px; font-weight: 700; color: #a6abc8; }
+#graf .lin { position: absolute; left: 50px; right: 50px; height: 2px; background: repeating-linear-gradient(90deg, #eceef8 0 14px, transparent 14px 26px); }
+#ativ { left: 1550px; top: 220px; width: 820px; height: 820px; border-radius: 40px; background: #fff; box-shadow: 0 10px 40px rgba(60,70,140,.08); padding: 44px 50px; }
+#ativ h2 { font-size: 38px; font-weight: 800; margin-bottom: 30px; }
+.at { display: flex; align-items: center; gap: 24px; padding: 22px 0; border-bottom: 3px solid #f1f2f9; }
+.at i { width: 30px; height: 30px; border-radius: 50%; display: inline-block; }
+.at span { flex: 1; font-size: 30px; font-weight: 600; } .at em { font-style: normal; font-size: 24px; color: #a6abc8; font-weight: 700; }
+#chips { left: 450px; top: 1080px; width: 1920px; height: 330px; border-radius: 40px; background: #fff; box-shadow: 0 10px 40px rgba(60,70,140,.08); display: flex; align-items: center; gap: 36px; padding: 0 50px; }
+.chip { flex: 1; height: 220px; border-radius: 30px; padding: 34px 36px; color: #fff; }
+.chip b { display: block; font-size: 70px; font-weight: 800; letter-spacing: -2px; } .chip span { font-size: 28px; font-weight: 700; opacity: .9; }
+</style></head><body>
+<div id="lado" class="abs">
+  <div class="logo"><i></i>flow</div>
+  <div class="nav on"><i></i>Visão geral</div>
+  <div class="nav"><i></i>Projetos</div>
+  <div class="nav"><i></i>Agenda</div>
+  <div class="nav"><i></i>Equipe</div>
+  <div class="nav"><i></i>Arquivos</div>
+  <div class="nav"><i></i>Ajustes</div>
+</div>
+<div id="cab" class="abs"><h1>Visão geral</h1><p>Terça, 2 de dezembro</p>
+  <div class="avs"><i style="background:#ff8a3d"></i><i style="background:#3d8bff"></i><i style="background:#8a5cff"></i></div></div>
+<div id="graf" class="abs"><h2>Engajamento</h2><p>últimos 7 dias</p>
+  <div class="lin" style="top:330px"></div><div class="lin" style="top:460px"></div><div class="lin" style="top:590px"></div>
+  <div class="eixo"></div>
+  <div class="rot"><span>SEG</span><span>TER</span><span>QUA</span><span>QUI</span><span>SEX</span><span>SÁB</span><span>DOM</span></div></div>
+<div id="ativ" class="abs"><h2>Atividade</h2>
+  <div class="at"><i style="background:#ff8a3d"></i><span>Ana publicou</span><em>2 min</em></div>
+  <div class="at"><i style="background:#3d8bff"></i><span>Novo projeto</span><em>15 min</em></div>
+  <div class="at"><i style="background:#8a5cff"></i><span>Leo comentou</span><em>1 h</em></div>
+  <div class="at"><i style="background:#ff5c8a"></i><span>Reunião às 15h</span><em>2 h</em></div>
+  <div class="at"><i style="background:#ffc23d"></i><span>Meta batida!</span><em>3 h</em></div>
+</div>
+<div id="chips" class="abs">
+  <div class="chip" style="background:linear-gradient(135deg,#4d7bff,#2e5bff)"><b>12</b><span>Tarefas hoje</span></div>
+  <div class="chip" style="background:linear-gradient(135deg,#9a6bff,#6b3dff)"><b>4</b><span>Projetos</span></div>
+  <div class="chip" style="background:linear-gradient(135deg,#ff9a52,#ff6b2e)"><b>8</b><span>Na equipe</span></div>
+  <div class="chip" style="background:linear-gradient(135deg,#3dd6c2,#14a89a)"><b>96%</b><span>No prazo</span></div>
+</div>
+</body></html>

@@ -1,0 +1,5 @@
+@font-face { font-family: "M"; src: url("../../../fontes/Montserrat-VF.ttf"); font-weight: 100 900; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { background: transparent; overflow: hidden; font-family: "M", sans-serif; -webkit-font-smoothing: antialiased; }
+.abs { position: absolute; }
+:root { --verde: #2EF28B; --verde2: #18c96d; --verm: #ff4d5e; --fundo: #04100b; --painel: #08170f; --linha: rgba(46,242,139,.14); --texto: #e6f2ea; --apagado: #6f8a7c; }

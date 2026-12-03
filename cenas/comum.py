@@ -446,6 +446,59 @@ def linha(nome, pts, raio, mat=None, pai=None, loc=(0, 0, 0)):
     return ob
 
 
+def textura_plano(nome, dx, dz, caminho, modo="emis", forca=1.0, brilho=True, rug=0.35, loc=(0, 0, 0), rot=(0, 0, 0), pai=None):
+    """Plano no XZ (frente pra -Y) com uma imagem 2D nitida (PNG com transparencia).
+    modo 'emis': tela que brilha (com verniz brilhante por cima se brilho=True).
+    modo 'cor': impresso/adesivo (recebe luz da cena)."""
+    me = D.meshes.new(nome)
+    bm = bmesh.new()
+    vs = [bm.verts.new(c) for c in ((-dx / 2, 0, -dz / 2), (dx / 2, 0, -dz / 2), (dx / 2, 0, dz / 2), (-dx / 2, 0, dz / 2))]
+    f = bm.faces.new(vs)
+    uv = bm.loops.layers.uv.new("UVMap")
+    for lp, c in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))):
+        lp[uv].uv = c
+    bm.normal_update()
+    bm.to_mesh(me)
+    bm.free()
+    if me.polygons[0].normal.y > 0:
+        me.flip_normals()
+    ob = D.objects.new(nome, me)
+    ligar(ob)
+    img = D.images.load(caminho, check_existing=True)
+    img.alpha_mode = "STRAIGHT"
+    m = D.materials.new(nome + "_m")
+    m.use_nodes = True
+    m.blend_method = "HASHED"
+    nt = m.node_tree
+    b = nt.nodes["Principled BSDF"]
+    tx = nt.nodes.new("ShaderNodeTexImage")
+    tx.image = img
+    tx.interpolation = "Cubic"
+    tx.extension = "CLIP"
+    if modo == "emis":
+        b.inputs["Base Color"].default_value = (0, 0, 0, 1)
+        nt.links.new(tx.outputs["Color"], b.inputs["Emission Color"])
+        b.inputs["Emission Strength"].default_value = forca
+        b.inputs["Roughness"].default_value = 0.4
+        if brilho:
+            b.inputs["Coat Weight"].default_value = 1.0
+            b.inputs["Coat Roughness"].default_value = 0.03
+    else:
+        nt.links.new(tx.outputs["Color"], b.inputs["Base Color"])
+        b.inputs["Roughness"].default_value = rug
+        if forca > 0:
+            nt.links.new(tx.outputs["Color"], b.inputs["Emission Color"])
+            b.inputs["Emission Strength"].default_value = forca
+    nt.links.new(tx.outputs["Alpha"], b.inputs["Alpha"])
+    me.materials.append(m)
+    ob.location = loc
+    ob.rotation_euler = rot
+    if pai:
+        ob.parent = pai
+    ob.visible_shadow = modo != "emis"
+    return ob
+
+
 # ---------------------------------------------------------------- materiais
 def mat(nome, cor=(0.8, 0.8, 0.8), rug=0.4, metal=0.0, transm=0.0, ior=1.45, coat=0.0, coat_rug=0.03,
         emis=None, forca=0.0, alfa=1.0, sheen=0.0, sss=0.0, espec=0.5):

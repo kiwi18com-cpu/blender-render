@@ -1,0 +1,11 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: "M"; src: url("../../../fontes/Montserrat-VF.ttf"); font-weight: 100 900; }
+* { margin: 0; padding: 0; }
+html, body { width: 1000px; height: 300px; background: transparent; overflow: hidden; }
+body { display: flex; align-items: center; justify-content: center; font-family: "M", sans-serif; }
+#t { font-size: 120px; font-weight: 800; letter-spacing: -2px; color: #fff; text-shadow: 0 4px 14px rgba(0,0,0,.18); }
+</style></head><body><div id="t"></div>
+<script>const q = new URLSearchParams(location.search); document.getElementById("t").textContent = q.get("t") || "";</script>
+</body></html>

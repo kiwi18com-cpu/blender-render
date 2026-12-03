@@ -1,0 +1,4 @@
+# nome  LxA  arquivo[?consulta]  [fatias=N]
+monitor   2400x1390  monitor.html
+celular   900x1935   celular.html
+pilula    1200x320   rotulo.html?t=NA%20NUVEM

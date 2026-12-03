@@ -1,0 +1,5 @@
+# nome  LxA  arquivo[?consulta]
+monitor  2400x1440  monitor.html
+card0    1200x780   card.html?i=0
+card1    1200x780   card.html?i=1
+card2    1200x780   card.html?i=2

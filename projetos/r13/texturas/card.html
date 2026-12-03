@@ -1,0 +1,26 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css">
+<style>
+body { width: 1200px; height: 780px; color: #fff; padding: 70px 80px; }
+h2 { font-size: 64px; font-weight: 800; letter-spacing: -1px; text-shadow: 0 2px 16px rgba(40,30,120,.25); }
+.dot { position: absolute; right: 80px; top: 86px; width: 52px; height: 52px; border-radius: 50%; box-shadow: 0 6px 16px rgba(0,0,0,.18); }
+.it { display: flex; align-items: center; gap: 26px; margin-top: 54px; font-size: 46px; font-weight: 600; text-shadow: 0 2px 12px rgba(40,30,120,.25); }
+.it i { width: 44px; height: 44px; border-radius: 14px; border: 5px solid rgba(255,255,255,.9); display: inline-block; flex: none; }
+.it.ok i { background: rgba(255,255,255,.95); }
+.it.ok span { opacity: .65; text-decoration: line-through; }
+.bt { position: absolute; left: 50%; bottom: 60px; transform: translateX(-50%); width: 420px; height: 110px; border-radius: 55px; background: linear-gradient(180deg, #5d8bff, #2e5bff); box-shadow: 0 14px 30px rgba(46,91,255,.45), 0 2px 0 rgba(255,255,255,.5) inset; font-size: 44px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+</style></head><body>
+<h2 id="t"></h2><div class="dot" id="d"></div><div id="itens"></div>
+<script>
+const q = new URLSearchParams(location.search), i = +(q.get("i") || 0);
+const D = [
+  { t: "Tarefas", c: "#ff8a3d", it: [["Roteiro do vídeo", 1], ["Gravar gameplay", 0], ["Editar a intro", 0]] },
+  { t: "Agenda", c: "#3d8bff", it: [["10:00  Reunião", 1], ["14:30  Live", 0], ["19:00  Postar", 0]] },
+  { t: "Equipe", c: "#ff5c8a", it: [["Ana · edição", 0], ["Leo · thumbs", 0]], bt: "Abrir" },
+][i];
+document.getElementById("t").textContent = D.t;
+document.getElementById("d").style.background = D.c;
+const box = document.getElementById("itens");
+D.it.forEach(([txt, ok]) => { const e = document.createElement("div"); e.className = "it" + (ok ? " ok" : ""); e.innerHTML = "<i></i><span></span>"; e.querySelector("span").textContent = txt; box.appendChild(e); });
+if (D.bt) { const b = document.createElement("div"); b.className = "bt"; b.textContent = D.bt; document.body.appendChild(b); }
+</script></body></html>

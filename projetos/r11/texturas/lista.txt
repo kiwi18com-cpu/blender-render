@@ -1,0 +1,7 @@
+# nome  LxA  arquivo[?consulta]  [fatias=N]
+pagina   2970x12600  pagina.html  fatias=6
+hero     2400x1420   hero.html
+rot0     1000x300    rotulo.html?t=Jogos
+rot1     1000x300    rotulo.html?t=Not%C3%ADcias
+rot2     1000x300    rotulo.html?t=Reviews
+rot3     1000x300    rotulo.html?t=Ao%20vivo

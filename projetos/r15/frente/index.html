@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-BR" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1920, height=1080" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<style>
+@font-face { font-family: "M"; src: url("assets/Montserrat-VF.ttf"); font-weight: 100 900; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: transparent; }
+#tela { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: transparent; font-family: "M", sans-serif; }
+#grupo { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; will-change: transform, filter; }
+#l1 { position: absolute; left: 0; width: 1920px; top: 150px; text-align: center; font-size: 64px; font-weight: 700; letter-spacing: 6px; color: #eafff2; text-shadow: 0 0 26px rgba(46,242,139,.35); }
+#l1 .c { display: inline-block; will-change: transform, filter, opacity; }
+#pil { position: absolute; left: 960px; top: 250px; height: 128px; width: 640px; margin-left: -320px; border-radius: 22px;
+       background: linear-gradient(180deg, #5dffae 0%, #2EF28B 45%, #19d974 100%);
+       box-shadow: 0 0 60px rgba(46,242,139,.55), 0 0 0 2px rgba(190,255,220,.55) inset, 0 -6px 18px rgba(0,80,40,.35) inset;
+       transform-origin: 0% 50%; overflow: hidden; }
+#pil .brilho { position: absolute; top: -40px; left: -200px; width: 120px; height: 220px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.75), transparent); transform: rotate(18deg); }
+#l2 { position: absolute; left: 0; width: 1920px; top: 250px; height: 128px; line-height: 128px; text-align: center; font-size: 84px; font-weight: 800; letter-spacing: -1px; color: #03140b; overflow: hidden; }
+#l2 span { display: inline-block; will-change: transform; }
+</style>
+</head>
+<body>
+<div id="tela" data-composition-id="main" data-start="0" data-duration="7.9833" data-width="1920" data-height="1080">
+  <div id="grupo">
+    <div id="l1"></div>
+    <div id="pil"><div class="brilho"></div></div>
+    <div id="l2"><span>DOS JOGOS</span></div>
+  </div>
+</div>
+<script>
+const l1 = document.getElementById("l1");
+"A NOVA ERA".split("").forEach(ch => { const s = document.createElement("span"); s.className = "c"; s.textContent = ch === " " ? " " : ch; l1.appendChild(s); });
+const tl = gsap.timeline({ paused: true, defaults: { immediateRender: false } });
+gsap.set(".c", { opacity: 0, y: 40, filter: "blur(14px)" });
+gsap.set("#pil", { scaleX: 0 });
+gsap.set("#l2 span", { yPercent: 110 });
+tl.to(".c", { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.7, ease: "power3.out", stagger: 0.035 }, 0.25);
+tl.to("#pil", { scaleX: 1, duration: 0.6, ease: "expo.out" }, 0.62);
+tl.to("#l2 span", { yPercent: 0, duration: 0.65, ease: "power3.out" }, 0.82);
+tl.fromTo("#pil .brilho", { x: 0 }, { x: 1100, duration: 0.9, ease: "power2.inOut" }, 1.35);
+tl.to("#grupo", { scale: 1.02, duration: 1.6, ease: "sine.inOut" }, 1.4);
+// sai junto com o chicote da camera (quadros 96-116)
+tl.to("#grupo", { x: -2300, filter: "blur(26px)", duration: 0.5, ease: "power3.in" }, 3.12);
+tl.set("#grupo", { opacity: 0 }, 3.7);
+tl.to({}, { duration: 0.01 }, 7.97);
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = tl;
+</script>
+</body>
+</html>
