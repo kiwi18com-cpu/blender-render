@@ -10,11 +10,11 @@ html, body { width: 1920px; height: 1080px; overflow: hidden; background: #01060
 #tela { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #010604; }
 #mundo { position: absolute; left: -1200px; top: 0; width: 4320px; height: 1080px; will-change: transform, filter; }
 .brilho { position: absolute; border-radius: 50%; filter: blur(90px); }
-#grade { position: absolute; left: 0; top: 0; width: 4320px; height: 1080px; opacity: .55;
+#grade { position: absolute; left: 0; top: 0; width: 4320px; height: 1080px; opacity: .8;
   background-image: radial-gradient(circle, rgba(46,242,139,.22) 1.6px, transparent 2px); background-size: 48px 48px;
   -webkit-mask-image: radial-gradient(ellipse 60% 70% at 50% 50%, #000 20%, transparent 75%); mask-image: radial-gradient(ellipse 60% 70% at 50% 50%, #000 20%, transparent 75%); }
 #chao { position: absolute; left: 0; top: 640px; width: 4320px; height: 700px; transform-origin: 50% 0; transform: perspective(700px) rotateX(62deg);
-  background-image: linear-gradient(rgba(46,242,139,.16) 2px, transparent 2px), linear-gradient(90deg, rgba(46,242,139,.16) 2px, transparent 2px); background-size: 120px 120px;
+  background-image: linear-gradient(rgba(46,242,139,.28) 2px, transparent 2px), linear-gradient(90deg, rgba(46,242,139,.28) 2px, transparent 2px); background-size: 120px 120px;
   -webkit-mask-image: linear-gradient(180deg, transparent, #000 30%, #000 60%, transparent); mask-image: linear-gradient(180deg, transparent, #000 30%, #000 60%, transparent); }
 .p { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: #9dffc9; box-shadow: 0 0 12px 3px rgba(46,242,139,.7); }
 #vinheta { position: absolute; inset: 0; background: radial-gradient(ellipse 75% 75% at 50% 50%, transparent 45%, rgba(0,0,0,.75) 100%); }
@@ -24,8 +24,8 @@ html, body { width: 1920px; height: 1080px; overflow: hidden; background: #01060
 <body>
 <div id="tela" data-composition-id="main" data-start="0" data-duration="7.9833" data-width="1920" data-height="1080">
   <div id="mundo">
-    <div class="brilho" id="b1" style="left:1560px;top:180px;width:1200px;height:760px;background:radial-gradient(circle,rgba(30,200,110,.55),rgba(10,90,50,.2) 55%,transparent 72%)"></div>
-    <div class="brilho" id="b2" style="left:3000px;top:160px;width:1300px;height:800px;background:radial-gradient(circle,rgba(30,200,110,.5),rgba(10,90,50,.18) 55%,transparent 72%)"></div>
+    <div class="brilho" id="b1" style="left:1560px;top:180px;width:1200px;height:760px;background:radial-gradient(circle,rgba(40,230,130,.95),rgba(15,120,65,.45) 55%,transparent 72%)"></div>
+    <div class="brilho" id="b2" style="left:3000px;top:160px;width:1300px;height:800px;background:radial-gradient(circle,rgba(40,230,130,.9),rgba(15,120,65,.42) 55%,transparent 72%)"></div>
     <div id="chao"></div>
     <div id="grade"></div>
   </div>

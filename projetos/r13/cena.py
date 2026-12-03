@@ -52,7 +52,7 @@ softbox("tira", 0.4, 5, 5.0, (4.5, -3, 1.0), (0, 0, 0.6))
 mon = vazio("monitor", (0, 0.4, 0.75))
 placa("mon_corpo", 3.4, 2.15, 0.14, 0.16, m_corpo, pai=mon)
 TW, TH = 3.1, 1.86
-textura_plano("mon_tela", TW, TH, hf("tela_monitor") or os.path.join(TX, "monitor.png"), modo="emis", forca=1.45, loc=(0, -0.072, 0), pai=mon)
+textura_plano("mon_tela", TW, TH, hf("tela_monitor") or os.path.join(TX, "monitor.png"), modo="emis", forca=1.25, loc=(0, -0.072, 0), pai=mon)
 caixa("haste", 0.32, 0.18, 0.9, raio=0.06, mat=m_corpo, loc=(0, 0.12, -1.35), pai=mon)
 disco("base", 0.75, 0.08, m_corpo, loc=(0, 0.1, -1.8), rot=(math.radians(-90), 0, 0), pai=mon, chanfro=0.035)
 disco("pedestal", 1.25, 0.35, m_vidro, loc=(0, 0.1, -2.03), rot=(math.radians(-90), 0, 0), pai=mon, chanfro=0.06)
