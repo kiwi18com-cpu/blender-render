@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from comum import *
 
 FIM = 240
-s = preparar(FIM, olhar="AgX - Base Contrast", desfoque_mov=0.5, exposicao=0.15)
+s = preparar(FIM, olhar="AgX - Medium High Contrast", desfoque_mov=0.5, exposicao=0.1)
 mundo_degrade([(0.0, (0.30, 0.10, 0.85)), (0.5, (0.22, 0.30, 0.95)), (1.0, (0.35, 0.80, 1.0))],
               luz=(0.42, 0.40, 0.85), forca_luz=0.9, angulo=35)
 compositor(brilho=-0.85, limiar=1.2, tamanho=7, dispersao=0.004, vinheta=0.18)
@@ -18,8 +18,8 @@ AZUL = (0.15, 0.45, 1.0)
 LARANJA = (1.0, 0.42, 0.12)
 ROSA = (1.0, 0.35, 0.55)
 
-m_corpo = mat("corpo", cor=(0.93, 0.93, 0.97), rug=0.32, coat=0.6, coat_rug=0.1, sss=0.05)
-m_tela = mat("tela", cor=(0.95, 0.96, 1.0), rug=0.25, emis=(0.95, 0.96, 1.0), forca=0.55)
+m_corpo = mat("corpo", cor=(0.86, 0.87, 0.94), rug=0.32, coat=0.6, coat_rug=0.1, sss=0.05)
+m_tela = mat("tela", cor=(0.95, 0.96, 1.0), rug=0.25, emis=(0.95, 0.96, 1.0), forca=0.22)
 m_vidro = vidro("vidro", cor=(0.95, 0.97, 1.0), rug=0.02, ior=1.5)
 m_fosco = mat("fosco", cor=(0.96, 0.97, 1.0), rug=0.22, transm=1.0, ior=1.45)
 m_laranja = mat("laranja", cor=LARANJA, rug=0.25, coat=1.0, coat_rug=0.05, sss=0.2)
@@ -31,6 +31,14 @@ m_amarelo = mat("amarelo", cor=(1.0, 0.75, 0.2), rug=0.3, coat=0.8)
 m_branco = mat("branco", cor=(0.97, 0.97, 1.0), rug=0.25, coat=1.0, coat_rug=0.03)
 m_botao = mat("botao", cor=AZUL, rug=0.2, coat=1.0, emis=AZUL, forca=0.4)
 m_onda = luz_pura("onda", (0.7, 0.85, 1.0), 6.0)
+_nt = m_onda.node_tree
+_tr = _nt.nodes.new("ShaderNodeBsdfTransparent")
+_mx = _nt.nodes.new("ShaderNodeMixShader")
+_out = _nt.nodes["Material Output"]
+_nt.links.new(_tr.outputs[0], _mx.inputs[1])
+_nt.links.new(_nt.nodes["Emission"].outputs[0], _mx.inputs[2])
+_nt.links.new(_mx.outputs[0], _out.inputs["Surface"])
+ONDA_FAC = _mx.inputs[0]
 m_txt = mat("txt", cor=(0.18, 0.2, 0.35), rug=0.5)
 m_txt_branco = mat("txt_branco", cor=(1, 1, 1), rug=0.4, emis=(1, 1, 1), forca=0.6)
 
@@ -98,16 +106,17 @@ texto("Abrir", 0.07, "Montserrat-700.ttf", m_txt_branco, loc=(0, -0.035, 0), pai
 anim(bt_piv, "scale", [(150, (1, 1, 1), "SINE", "EASE_OUT"), (155, (0.9, 0.9, 0.9), "BACK", "EASE_OUT", 2.0), (168, (1, 1, 1))])
 onda = toro("onda", 0.3, 0.008, m_onda, rot=(math.radians(90), 0, 0), loc=(0, -0.08, 0), pai=bt_piv)
 anim(onda, "scale", [(154, (0.2, 0.2, 0.2), "EXPO", "EASE_OUT"), (185, (2.2, 2.2, 2.2))])
-anim(bsdf_dummy := m_onda.node_tree.nodes["Emission"].inputs["Strength"], "default_value", [(1, 0.0, "CONSTANT"), (154, 8.0, "QUAD", "EASE_OUT"), (185, 0.0)])
+anim(ONDA_FAC, "default_value", [(1, 0.0, "CONSTANT"), (154, 1.0, "QUAD", "EASE_OUT"), (185, 0.0)])
 
 # cursor 3D (seta branca brilhante)
 seta_pts = [(0, 0), (0, -0.42), (0.1, -0.32), (0.17, -0.47), (0.24, -0.44), (0.17, -0.29), (0.31, -0.29)]
-cur = vazio("cursor", (2.8, -2.6, -1.5))
+cur = vazio("cursor", (0.9, -0.3, -0.9), pai=cards[2])
 prisma("seta", seta_pts, 0.06, m_branco, pai=cur, chanfro=0.018)
-cur.rotation_euler = (math.radians(10), 0, math.radians(-12))
+cur.rotation_euler = (0, 0, math.radians(8))
+cur.scale = (0.75, 0.75, 0.75)
 # vai ate o botao do card 2 (posicao do mundo aproximada) e clica
-alvo = (1.55 + 0.02, -1.0 - 0.35, -0.45 - 0.22)
-anim(cur, "location", [(96, (3.6, -2.6, -2.2), "QUART", "EASE_IN_OUT"), (148, alvo, "SINE", "EASE_IN_OUT"), (156, (alvo[0], alvo[1] + 0.05, alvo[2])), (166, alvo, "SINE", "EASE_IN_OUT"), (FIM, (alvo[0] + 0.35, alvo[1], alvo[2] - 0.2))])
+alvo = (0.08, -0.16, -0.27)
+anim(cur, "location", [(96, (1.3, -0.3, -1.4), "QUART", "EASE_IN_OUT"), (148, alvo, "SINE", "EASE_IN_OUT"), (155, (alvo[0], alvo[1] + 0.06, alvo[2]), "SINE", "EASE_OUT"), (166, alvo, "SINE", "EASE_IN_OUT"), (FIM, (alvo[0] + 0.3, alvo[1], alvo[2] - 0.18))])
 
 # ---------------- decoracao flutuante
 dec = [
@@ -143,7 +152,7 @@ tc = cam.constraints.new("TRACK_TO")
 tc.target = alvo_cam
 tc.track_axis = "TRACK_NEGATIVE_Z"
 tc.up_axis = "UP_Y"
-anim(foco, "location", [(1, (0.0, 0.3, 0.6), "SINE", "EASE_IN_OUT"), (70, (1.6, -1.3, 0.4), "SINE", "EASE_IN_OUT"), (150, alvo, "SINE", "EASE_IN_OUT"), (FIM, alvo)])
+anim(foco, "location", [(1, (0.0, 0.3, 0.6), "SINE", "EASE_IN_OUT"), (70, (1.6, -1.3, 0.4), "SINE", "EASE_IN_OUT"), (150, (1.6, -1.3, -0.7), "SINE", "EASE_IN_OUT"), (FIM, (1.6, -1.3, -0.7))])
 tremor(cam, 0.002, 50)
 
 renderizar()

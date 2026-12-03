@@ -21,10 +21,10 @@ random.seed(7)
 m_neon = luz_pura("neon", VERDE, 9.0)
 m_neon_fraco = luz_pura("neon_fraco", VERDE, 1.6)
 m_branco_luz = luz_pura("branco_luz", (1, 1, 1), 5.0)
-m_vidro_moeda = mat("vidro_moeda", cor=(0.75, 1.0, 0.88), rug=0.04, transm=1.0, ior=1.5, espec=0.6)
+m_vidro_moeda = mat("vidro_moeda", cor=(0.55, 1.0, 0.75), rug=0.03, transm=1.0, ior=1.52, espec=0.8, coat=1.0, coat_rug=0.02)
 m_cromo = mat("cromo", cor=(0.95, 0.97, 0.96), rug=0.12, metal=1.0)
 m_icone = mat("icone", cor=VERDE, rug=0.2, emis=VERDE, forca=4.0, coat=1.0)
-m_pilula = mat("pilula", cor=(0.12, 0.95, 0.45), rug=0.28, coat=1.0, coat_rug=0.04, emis=VERDE, forca=0.35, sss=0.15)
+m_pilula = mat("pilula", cor=(0.02, 0.75, 0.22), rug=0.22, coat=1.0, coat_rug=0.03, emis=(0.05, 1.0, 0.35), forca=0.12, sss=0.1)
 m_texto_branco = mat("texto_branco", cor=(1, 1, 1), rug=0.3, emis=(1, 1, 1), forca=1.4)
 m_texto_preto = mat("texto_preto", cor=(0.005, 0.02, 0.012), rug=0.35)
 m_tela = mat("tela", cor=(0.004, 0.012, 0.01), rug=0.08, coat=1.0, coat_rug=0.02)
@@ -41,6 +41,8 @@ luz_area("recorte_dir", 700, 0.6, (5, 3, 1), (0, 0, 0), cor=VERDE, tam_y=6)
 luz_area("baixo", 300, 6, (0, -2, -4), (0, 0, 0), cor=(0.2, 1.0, 0.5))
 softbox("janela_cima", 6, 0.5, 6.0, (0, -3, 4.5), (0, 0, 0))
 softbox("janela_lado", 0.5, 4, 4.0, (-5.5, -3, 0.5), (0, 0, 0))
+softbox("janela_frente", 5.0, 1.2, 3.5, (-1.5, -6.5, 3.2), (0, 0, 0.1))
+softbox("janela_frente2", 0.6, 3.0, 3.0, (3.2, -6.0, 0.2), (0, 0, 0.1))
 
 # =====================================================================
 # ATO 1 — centro em x=0
@@ -48,7 +50,7 @@ softbox("janela_lado", 0.5, 4, 4.0, (-5.5, -3, 0.5), (0, 0, 0))
 # titulo: "A NOVA ERA" + pilula "DOS JOGOS"
 t1 = texto("A NOVA ERA", 0.42, "Montserrat-700.ttf", m_texto_branco, loc=(0, 0.2, 1.95), extr=0.01)
 pil_dest = caixa("pilula_destaque", 3.1, 0.18, 0.62, raio=0.12, mat=m_pilula, loc=(0, 0.25, 1.3))
-t2 = texto("DOS JOGOS", 0.40, "Montserrat-800.ttf", m_texto_preto, loc=(0, 0.14, 1.3), extr=0.02)
+t2 = texto("DOS JOGOS", 0.40, "Montserrat-800.ttf", m_texto_preto, loc=(0, 0.13, 1.3), extr=0.025)
 # entrada do titulo: sobe e acende
 anim(t1, "location", [(1, (0, 0.2, 1.55), "EXPO", "EASE_OUT"), (22, (0, 0.2, 1.95))])
 anim(bsdf(m_texto_branco).inputs["Emission Strength"], "default_value", [(1, 0.0, "SINE", "EASE_OUT"), (16, 1.4)])
@@ -155,7 +157,7 @@ anim(cel, "rotation_euler", [(104, (math.radians(-40), 0, math.radians(30)), "EX
 # pilula 3D "NA NUVEM"
 pil = vazio("pilula3d", (0.15, -1.25, -0.55), pai=grupo)
 caixa("pil_corpo", 2.3, 0.34, 0.62, raio=0.3, mat=m_pilula, pai=pil, seg=12)
-texto("NA NUVEM", 0.30, "Montserrat-700.ttf", m_texto_branco, loc=(0, -0.175, 0.0), extr=0.012, chanfro=0.004, pai=pil)
+texto("NA NUVEM", 0.30, "Montserrat-800.ttf", m_texto_preto, loc=(0, -0.19, 0.0), extr=0.02, chanfro=0.003, pai=pil)
 anim(pil, "rotation_euler", [(150, (math.radians(-85), 0, math.radians(-8)), "BACK", "EASE_OUT", 1.4), (178, (math.radians(-4), 0, math.radians(-3)))])
 anim(pil, "scale", [(150, (0.5, 0.5, 0.5), "EXPO", "EASE_OUT"), (172, (1, 1, 1))])
 anim(pil, "location", [(150, (0.15, -1.25, -1.1), "EXPO", "EASE_OUT"), (176, (0.15, -1.25, -0.55))])
@@ -172,18 +174,18 @@ foco2 = vazio("foco2", (X2 + 0.15, -1.25, -0.5))
 # CAMERA
 # =====================================================================
 foco = vazio("foco", (0, 0, 0.3))
-cam = camera(loc=(0, -8.4, 0.75), lente=50, foco=foco, f=2.2)
-cam.rotation_euler = (math.radians(86), 0, 0)
+cam = camera(loc=(0, -8.4, 0.95), lente=50, foco=foco, f=2.2)
+cam.rotation_euler = (math.radians(90), 0, 0)
 # ato 1: aproxima devagar; chicote 98->114; ato 2: dolly suave + leve orbita
 anim(cam, "location", [
-    (1, (0, -8.4, 0.75), "SINE", "EASE_IN_OUT"),
-    (96, (0.15, -7.6, 0.7), "EXPO", "EASE_IN_OUT"),
+    (1, (0, -8.4, 0.95), "SINE", "EASE_IN_OUT"),
+    (96, (0.15, -7.6, 0.9), "EXPO", "EASE_IN_OUT"),
     (116, (X2 - 0.4, -8.6, 0.55), "SINE", "EASE_OUT"),
     (FIM, (X2 + 0.35, -7.3, 0.35)),
 ])
 anim(cam, "rotation_euler", [
-    (1, (math.radians(86), 0, 0), "SINE", "EASE_IN_OUT"),
-    (96, (math.radians(86.5), 0, math.radians(-1.5)), "EXPO", "EASE_IN_OUT"),
+    (1, (math.radians(90), 0, 0), "SINE", "EASE_IN_OUT"),
+    (96, (math.radians(90), 0, math.radians(-1.5)), "EXPO", "EASE_IN_OUT"),
     (116, (math.radians(88), 0, math.radians(0.5)), "SINE", "EASE_OUT"),
     (FIM, (math.radians(88.5), 0, math.radians(-1.5))),
 ])

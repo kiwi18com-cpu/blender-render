@@ -7,16 +7,17 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from comum import *
 
 FIM = 240
-s = preparar(FIM, olhar="AgX - Base Contrast", desfoque_mov=0.6, exposicao=0.45)
-mundo_degrade([(0.0, (0.97, 0.98, 1.0)), (1.0, (0.90, 0.93, 0.98))], luz=(0.9, 0.93, 1.0), forca_luz=0.75, angulo=90)
+s = preparar(FIM, olhar="None", desfoque_mov=0.6, exposicao=0.3)
+s.view_settings.view_transform = "Standard"
+mundo_degrade([(0.0, (0.80, 0.82, 0.86)), (1.0, (0.74, 0.77, 0.82))], luz=(0.9, 0.93, 1.0), forca_luz=0.75, angulo=90)
 compositor(brilho=-0.9, limiar=1.5, tamanho=6, dispersao=0.005, vinheta=0.12)
 random.seed(11)
 
 AZUL = (0.12, 0.45, 1.0)
 AZUL_CLARO = (0.55, 0.80, 1.0)
-m_pagina = mat("pagina", cor=(0.97, 0.975, 0.99), rug=0.55)
-m_hero = mat_degrade("hero", (0.25, 0.58, 1.0), (0.66, 0.86, 1.0), eixo="X", rug=0.3, coat=0.6)
-m_hero2 = mat_degrade("hero2", (0.10, 0.40, 1.0), (0.45, 0.75, 1.0), eixo="Z", rug=0.3, coat=0.6)
+m_pagina = mat("pagina", cor=(0.92, 0.93, 0.95), rug=0.6)
+m_hero = mat_degrade("hero", (0.04, 0.30, 1.0), (0.30, 0.66, 1.0), eixo="X", rug=0.3, coat=0.6)
+m_hero2 = mat_degrade("hero2", (0.02, 0.22, 0.95), (0.20, 0.55, 1.0), eixo="Z", rug=0.3, coat=0.6)
 m_azul = mat("azul", cor=AZUL, rug=0.28, coat=0.8, coat_rug=0.05)
 m_azul_claro = mat("azul_claro", cor=AZUL_CLARO, rug=0.3, coat=0.6)
 m_branco = mat("branco", cor=(0.98, 0.98, 1.0), rug=0.3, coat=0.8, coat_rug=0.05)
@@ -24,7 +25,7 @@ m_preto = mat("preto", cor=(0.02, 0.02, 0.03), rug=0.25, coat=1.0, coat_rug=0.04
 m_txt = mat("txt", cor=(0.06, 0.07, 0.1), rug=0.5)
 m_txt_cinza = mat("txt_cinza", cor=(0.45, 0.47, 0.55), rug=0.5)
 m_txt_branco = mat("txt_branco", cor=(1, 1, 1), rug=0.4, emis=(1, 1, 1), forca=0.25)
-m_linha = mat("linha", cor=(0.8, 0.82, 0.88), rug=0.5)
+m_linha = mat("linha", cor=(0.62, 0.65, 0.72), rug=0.5)
 m_env = mat("envelope", cor=(0.96, 0.965, 0.98), rug=0.28, coat=0.8, coat_rug=0.06, sss=0.1)
 m_env_sombra = mat("envelope_dobra", cor=(0.86, 0.88, 0.92), rug=0.35, coat=0.6)
 CORES_PIL = [((0.25, 0.95, 0.2), "Jogos"), ((1.0, 0.8, 0.1), "Notícias"), ((1.0, 0.45, 0.1), "Reviews"), ((0.15, 0.5, 1.0), "Ao vivo")]
@@ -42,6 +43,7 @@ softbox("janela", 8, 3, 3.0, (0, 6, 7), (0, -2, 0))
 # ---------------- pagina (montada de pe; filhos usam y negativo = "pra fora da pagina")
 pag = vazio("pagina", (0, 0, 0))
 placa("fundo", 6.6, 28, 0.08, 0.3, m_pagina, loc=(0, 0.04, -9.6), pai=pag)
+placa("mesa", 60, 60, 0.02, 0.0001, m_pagina, loc=(0, 0.1, -9.6), pai=pag)
 F = -0.005   # superficie da pagina
 
 def t(corpo, tam, x, z, m=m_txt, fonte_n="Montserrat-700.ttf", alin="CENTER", italico=False, alt=0.02):
