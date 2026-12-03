@@ -75,7 +75,10 @@ def preparar(fim, fundo=(0, 0, 0), exposicao=0.0, olhar="AgX - Punchy", desfoque
     return s
 
 
-def mundo_degrade(cores_camera, luz=(0.05, 0.05, 0.05), forca_luz=1.0, radial=False, angulo=0.0):
+HDRI = os.path.normpath(os.path.join(AQUI, "..", "hdri"))
+
+
+def mundo_degrade(cores_camera, luz=(0.05, 0.05, 0.05), forca_luz=1.0, radial=False, angulo=0.0, hdri=None, hdri_forca=1.0, hdri_tinta=(1, 1, 1), hdri_giro=0.0):
     """Camera ve um degrade em espaco de tela; o resto da cena e iluminado por uma cor lisa.
     cores_camera: lista de (posicao 0..1, (r,g,b))."""
     w = cena().world
@@ -87,6 +90,26 @@ def mundo_degrade(cores_camera, luz=(0.05, 0.05, 0.05), forca_luz=1.0, radial=Fa
     bg_luz = nt.nodes.new("ShaderNodeBackground")
     bg_luz.inputs[0].default_value = (*luz, 1)
     bg_luz.inputs[1].default_value = forca_luz
+    if hdri and os.path.exists(os.path.join(HDRI, hdri)):
+        # luz e reflexos de um estudio real (HDRI CC0 do Poly Haven); a camera continua vendo o degrade
+        env = nt.nodes.new("ShaderNodeTexEnvironment")
+        env.image = D.images.load(os.path.join(HDRI, hdri), check_existing=True)
+        tce = nt.nodes.new("ShaderNodeTexCoord")
+        mpe = nt.nodes.new("ShaderNodeMapping")
+        mpe.inputs["Rotation"].default_value = (0, 0, math.radians(hdri_giro))
+        nt.links.new(tce.outputs["Generated"], mpe.inputs["Vector"])
+        nt.links.new(mpe.outputs["Vector"], env.inputs["Vector"])
+        tin = nt.nodes.new("ShaderNodeMix")
+        tin.data_type = "RGBA"
+        tin.blend_type = "MULTIPLY"
+        tin.inputs[0].default_value = 1.0
+        nt.links.new(env.outputs["Color"], tin.inputs[6])
+        tin.inputs[7].default_value = (*hdri_tinta, 1)
+        nt.links.new(tin.outputs[2], bg_luz.inputs[0])
+        bg_luz.inputs[1].default_value = hdri_forca
+        print("HDRI:", hdri, flush=True)
+    elif hdri:
+        print("HDRI FALTANDO:", hdri, flush=True)
     bg_cam = nt.nodes.new("ShaderNodeBackground")
     tc = nt.nodes.new("ShaderNodeTexCoord")
     mp = nt.nodes.new("ShaderNodeMapping")

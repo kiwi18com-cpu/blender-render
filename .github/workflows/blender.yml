@@ -137,6 +137,22 @@ jobs:
           mkdir -p ~/blender && tar -xJf /tmp/b.tar.xz -C ~/blender --strip-components=1
           ~/blender/blender --version | head -1
 
+      - name: cache dos hdri
+        id: ch
+        uses: actions/cache@v4
+        with:
+          path: hdri
+          key: hdri-polyhaven-v1
+
+      - name: baixar hdri (Poly Haven, CC0)
+        if: steps.ch.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p hdri
+          for h in studio_small_09 photo_studio_loft_hall brown_photostudio_02; do
+            curl -fsSL --retry 3 -o hdri/${h}_2k.hdr "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/${h}_2k.hdr"
+          done
+          ls -la hdri
+
       - name: bibliotecas e ffmpeg
         run: |
           sudo apt-get update -qq

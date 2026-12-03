@@ -10,7 +10,8 @@ TX = os.path.join(AQUI_P, "texturas", "out")
 FIM = 240
 s = preparar(FIM, olhar="None", desfoque_mov=0.6, exposicao=-1.3)
 s.view_settings.view_transform = "Standard"
-mundo_degrade([(0.0, (0.80, 0.82, 0.86)), (1.0, (0.74, 0.77, 0.82))], luz=(0.9, 0.93, 1.0), forca_luz=0.75, angulo=90)
+mundo_degrade([(0.0, (0.80, 0.82, 0.86)), (1.0, (0.74, 0.77, 0.82))], luz=(0.9, 0.93, 1.0), forca_luz=0.75, angulo=90,
+              hdri="brown_photostudio_02_2k.hdr", hdri_forca=0.9, hdri_tinta=(0.95, 0.97, 1.0), hdri_giro=0)
 compositor(brilho=-0.9, limiar=1.5, tamanho=6, dispersao=0.005, vinheta=0.12)
 random.seed(11)
 

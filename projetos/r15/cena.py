@@ -12,7 +12,8 @@ TX = os.path.join(AQUI_P, "texturas", "out")
 FIM = 240
 s = preparar(FIM, olhar="AgX - Punchy", desfoque_mov=0.5)
 mundo_degrade([(0.0, (0.020, 0.085, 0.060)), (0.55, (0.004, 0.022, 0.016)), (1.0, (0.0008, 0.003, 0.0025))],
-              luz=(0.004, 0.02, 0.014), forca_luz=1.0, radial=True)
+              luz=(0.004, 0.02, 0.014), forca_luz=1.0, radial=True,
+              hdri="studio_small_09_2k.hdr", hdri_forca=0.12, hdri_tinta=(0.55, 1.0, 0.75), hdri_giro=40)
 compositor(brilho=-0.55, limiar=0.9, tamanho=8, dispersao=0.006, vinheta=0.35)
 
 VERDE = (0.10, 1.0, 0.42)

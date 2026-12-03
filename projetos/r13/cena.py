@@ -10,7 +10,8 @@ TX = os.path.join(AQUI_P, "texturas", "out")
 FIM = 240
 s = preparar(FIM, olhar="AgX - Medium High Contrast", desfoque_mov=0.5, exposicao=0.1)
 mundo_degrade([(0.0, (0.30, 0.10, 0.85)), (0.5, (0.22, 0.30, 0.95)), (1.0, (0.35, 0.80, 1.0))],
-              luz=(0.42, 0.40, 0.85), forca_luz=0.9, angulo=35)
+              luz=(0.42, 0.40, 0.85), forca_luz=0.9, angulo=35,
+              hdri="photo_studio_loft_hall_2k.hdr", hdri_forca=0.8, hdri_tinta=(0.8, 0.78, 1.0), hdri_giro=120)
 compositor(brilho=-0.85, limiar=1.2, tamanho=7, dispersao=0.004, vinheta=0.18)
 random.seed(3)
 
