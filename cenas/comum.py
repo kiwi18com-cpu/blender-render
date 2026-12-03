@@ -161,8 +161,9 @@ def compositor(brilho=0.0, limiar=1.0, tamanho=8, dispersao=0.008, vinheta=0.25)
     if dispersao > 0:
         ld = nt.nodes.new("CompositorNodeLensdist")
         ld.use_fit = True
-        ld.inputs["Distort"].default_value = 0.0
-        ld.inputs["Dispersion"].default_value = dispersao
+        # entradas: 0 imagem, 1 distorcao, 2 dispersao (o nome muda entre versoes)
+        ld.inputs[1].default_value = 0.0
+        ld.inputs[2].default_value = dispersao
         nt.links.new(ult, ld.inputs["Image"])
         ult = ld.outputs["Image"]
     nt.links.new(ult, comp.inputs["Image"])
