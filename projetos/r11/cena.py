@@ -15,7 +15,7 @@ compositor(brilho=-0.9, limiar=1.5, tamanho=6, dispersao=0.005, vinheta=0.12)
 random.seed(11)
 
 m_mesa = mat("mesa", cor=(0.92, 0.935, 0.955), rug=0.6)
-m_hero = mat_degrade("hero", (0.06, 0.30, 0.95), (0.30, 0.62, 1.0), eixo="X", rug=0.3, coat=0.7, coat_rug=0.05)
+m_hero = mat_degrade("hero", (0.06, 0.30, 0.95), (0.30, 0.62, 1.0), eixo="X", rug=0.3, coat=0.7)
 m_preto = mat("preto", cor=(0.02, 0.02, 0.03), rug=0.25, coat=1.0, coat_rug=0.04)
 m_env = mat("envelope", cor=(0.96, 0.965, 0.98), rug=0.28, coat=0.8, coat_rug=0.06, sss=0.1)
 m_env_dobra = mat("envelope_dobra", cor=(0.86, 0.88, 0.92), rug=0.35, coat=0.6)
