@@ -193,7 +193,7 @@ fl = D.lights.new("contorno", "SUN"); fl.energy = 1.8; fl.color = (0.38, 0.6, 1.
 fo = D.objects.new("contorno", fl); ligar(fo); fo.rotation_euler = (math.radians(70), 0, math.radians(55))
 kl = D.lights.new("espaco_rosa", "SUN"); kl.energy = 0.7; kl.color = (0.95, 0.45, 1.0); kl.angle = math.radians(15)
 ko = D.objects.new("espaco_rosa", kl); ligar(ko); ko.rotation_euler = (math.radians(55), 0, math.radians(150))
-cam = camera(loc=(0, -7.2, 8.6), alvo=(0, 0.15, 0))
+cam = camera(loc=(0, -5.9, 7.05), alvo=(0, 0.1, 0))
 cam.data.lens = 50
 
 # ------------------------------------------------------------------ letras
@@ -220,10 +220,10 @@ log("letras", len(letras))
 # um mundo por letra: (texturas, tinta, emissão)
 MUNDOS = [
     ("cracked_red_ground", (1.1, .62, .42), None),            # N deserto vermelho
-    ("snow_field_aerial", (1.05, 1.07, 1.12), None),          # O neve
-    ("forest_ground_04", (.85, 1.05, .7), None),              # C floresta
-    ("burned_ground_01", (.6, .5, .45), (1.0, .32, .04)),     # T lava
-    ("aerial_rocks_02", (.42, .3, .55), (.7, .25, 1.0)),      # O terror / cristais
+    ("snow_field_aerial", (1.6, 1.65, 1.8), None),          # O neve
+    ("aerial_grass_rock", (.9, 1.15, .75), None),              # C floresta
+    ("burned_ground_01", (.35, .3, .28), (1.0, .32, .04)),     # T lava
+    ("aerial_rocks_02", (.3, .22, .42), (.6, .2, 1.0)),      # O terror / cristais
     ("aerial_asphalt_01", (.75, .78, .85), None),             # R cidade
     ("coast_sand_01", (1.1, 1.0, .82), None),                 # I praia
     ("grass_ground", (.9, 1.1, .75), None),                   # U vila
@@ -232,23 +232,28 @@ MUNDOS = [
 def mat_topo(nome, tex, tint, emis):
     m = D.materials.new(nome); m.use_nodes = True; nt = m.node_tree; b = nt.nodes["Principled BSDF"]
     co = nt.nodes.new("ShaderNodeTexCoord").outputs["Object"]
-    c = mix_rgb(nt, 1, _tex_layer(nt, co, tex, 2.2, R() * 6), tint, "MULTIPLY")
+    c = mix_rgb(nt, 1, _tex_layer(nt, co, tex, 4.5, R() * 6), tint, "MULTIPLY")
     nt.links.new(c, b.inputs["Base Color"]); b.inputs["Roughness"].default_value = .88
     bw = nt.nodes.new("ShaderNodeRGBToBW"); nt.links.new(c, bw.inputs[0])
     bp = nt.nodes.new("ShaderNodeBump"); bp.inputs["Strength"].default_value = .45; bp.inputs["Distance"].default_value = .01
     nt.links.new(bw.outputs[0], bp.inputs["Height"]); nt.links.new(bp.outputs[0], b.inputs["Normal"])
     if emis:
-        nz = nt.nodes.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 9; nz.inputs["Detail"].default_value = 8
+        # rachaduras finas brilhando (bordas de voronoi entortadas)
+        nz = nt.nodes.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 6; nz.inputs["Detail"].default_value = 4
         nt.links.new(co, nz.inputs["Vector"])
+        mxv = nt.nodes.new("ShaderNodeMix"); mxv.data_type = "VECTOR"; mxv.inputs[0].default_value = .12
+        nt.links.new(co, mxv.inputs[4]); nt.links.new(nz.outputs["Color"], mxv.inputs[5])
+        vo = nt.nodes.new("ShaderNodeTexVoronoi"); vo.feature = "DISTANCE_TO_EDGE"; vo.inputs["Scale"].default_value = 7
+        nt.links.new(mxv.outputs[1], vo.inputs["Vector"])
         rp = nt.nodes.new("ShaderNodeValToRGB")
-        rp.color_ramp.elements[0].position = .52; rp.color_ramp.elements[0].color = (0, 0, 0, 1)
-        rp.color_ramp.elements[1].position = .62; rp.color_ramp.elements[1].color = (*emis, 1)
-        nt.links.new(nz.outputs["Fac"], rp.inputs["Fac"])
-        nt.links.new(rp.outputs["Color"], b.inputs["Emission Color"]); b.inputs["Emission Strength"].default_value = 9
+        rp.color_ramp.elements[0].position = 0.0; rp.color_ramp.elements[0].color = (*emis, 1)
+        rp.color_ramp.elements[1].position = .035; rp.color_ramp.elements[1].color = (0, 0, 0, 1)
+        nt.links.new(vo.outputs["Distance"], rp.inputs["Fac"])
+        nt.links.new(rp.outputs["Color"], b.inputs["Emission Color"]); b.inputs["Emission Strength"].default_value = 5
     return m
 PAREDE = mat_parede("parede")
 CRISTAL = mat("cristal", cor=(.6, .3, 1.0), rug=.15, emis=(.55, .2, 1.0), forca=6)
-PRED = [mat("pr_%d" % q, cor=c, rug=.5) for q, c in enumerate([(.55, .58, .64), (.42, .45, .52), (.7, .7, .72), (.3, .33, .4)])]
+PRED = [mat("pr_%d" % q, cor=c, rug=.5) for q, c in enumerate([(.32, .35, .42), (.22, .25, .32), (.45, .47, .52), (.16, .18, .24)])]
 LAVA_L = mat("lava_luz", cor=(1, .35, .05), rug=.4, emis=(1, .35, .05), forca=12)
 
 M_PINE = modelo("pine_sapling_medium", .16); M_SHR = modelo("shrub_02", .05); M_TREE = modelo("tree_small_02", .13)
@@ -286,13 +291,13 @@ for i, ob in enumerate(letras):
                      for dx, dy in ((borda, 0), (-borda, 0), (0, borda), (0, -borda)))
             if ok: out.append((x, y, h[0].z))
         return out
-    if tex in ("forest_ground_04", "snow_field_aerial"):
+    if tex in ("aerial_grass_rock", "snow_field_aerial"):
         espalhar("pinhos_%d" % i, C_PIN, [(x, y, z, .7 + R() * .6) for x, y, z in pontos(22)], ob)
     if tex in ("grass_ground", "forest_leaves_02"):
         espalhar("folhas_%d" % i, C_FOL, [(x, y, z, .7 + R() * .6) for x, y, z in pontos(18)], ob)
     if tex == "aerial_asphalt_01":
-        for (x, y, z) in pontos(26, .035):
-            h = .04 + R() ** 2 * .22; lx = .035 + R() * .03
+        for (x, y, z) in pontos(40, .03):
+            h = .05 + R() ** 2 * .3; lx = .025 + R() * .02
             cz = caixa("predio", lx, lx * (.8 + R() * .4), h, raio=.003, seg=2,
                        mat=PRED[int(R() * 4)],
                        loc=(x, y, z + h / 2), pai=ob)
