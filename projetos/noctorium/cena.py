@@ -73,9 +73,17 @@ def modelo(nome, altura, res="1k"):
         if len(malhas) > 1:
             bpy.ops.object.join()
         ob = bpy.context.view_layer.objects.active
-        vs = [v.co for v in ob.data.vertices]
-        mn = Vector((min(v.x for v in vs), min(v.y for v in vs), min(v.z for v in vs)))
-        mx = Vector((max(v.x for v in vs), max(v.y for v in vs), max(v.z for v in vs)))
+        LIM = 250000
+        nv = len(ob.data.vertices)
+        if nv > LIM:
+            md = ob.modifiers.new("dec", "DECIMATE"); md.ratio = LIM / nv; md.use_collapse_triangulate = True
+            dg = bpy.context.evaluated_depsgraph_get()
+            novo = D.meshes.new_from_object(ob.evaluated_get(dg))
+            ob.modifiers.clear(); velho = ob.data; ob.data = novo; D.meshes.remove(velho)
+            log("reduzido", nome, nv, "->", len(ob.data.vertices))
+        co = np.zeros(len(ob.data.vertices) * 3, dtype=np.float32); ob.data.vertices.foreach_get("co", co); co = co.reshape(-1, 3)
+        vs = None
+        mn = Vector(co.min(0).tolist()); mx = Vector(co.max(0).tolist())
         k = altura / max(mx.z - mn.z, 1e-6)
         ob.data.transform(Matrix.Translation((-(mn.x + mx.x) / 2, -(mn.y + mx.y) / 2, -mn.z)))
         ob.data.transform(Matrix.Scale(k, 4))
@@ -91,7 +99,7 @@ def modelo(nome, altura, res="1k"):
 def colecao(nome, objs):
     c = D.collections.new(nome)
     for o in objs:
-        if o is not None:
+        if o is not None and o.name not in c.objects:
             c.objects.link(o)
     return c if len(c.objects) else None
 
@@ -471,7 +479,7 @@ LADO_TINT = {"deserto": (1.1, 0.65, 0.45), "void": (0.15, 0.15, 0.18), "lava": (
 
 # ------------------------------------------------------------------ árvores (modelos reais, instanciados)
 log("baixando modelos")
-M_FIR = modelo("fir_tree_01", .17); M_PINE = modelo("pine_tree_01", .19)
+M_FIR = modelo("fir_tree_01", .17); M_PINE = modelo("pine_sapling_medium", .15)
 M_TREE = modelo("tree_small_02", .12); M_SHR = modelo("shrub_02", .04); M_SHR2 = modelo("shrub_01", .035)
 M_PALM = modelo("island_tree_01", .13); M_PALM2 = modelo("island_tree_02", .11)
 M_DEAD = modelo("dead_tree_trunk", .08); M_QUIV = modelo("quiver_tree_01", .07)
