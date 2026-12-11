@@ -13,7 +13,7 @@ def api():
     for e in [ESPACO_IMG] + ESPACOS_3D:
         print("\n==================", e)
         try:
-            c = Client(e, hf_token=TOKEN)
+            c = Client(e, token=TOKEN)
             c.view_api(print_info=True)
         except Exception as ex:
             print("ERRO:", ex)
