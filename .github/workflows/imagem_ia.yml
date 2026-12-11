@@ -1,0 +1,40 @@
+name: imagem_ia
+on:
+  workflow_dispatch:
+    inputs:
+      args:
+        description: "argumentos pro ferramentas/imagem_ia.py (entre aspas simples quando tiver espaço)"
+        required: true
+      enviar:
+        description: "sobe saida/* pra release imagens"
+        required: false
+        default: "sim"
+run-name: imagem_ia ${{ inputs.args }}
+permissions:
+  contents: write
+jobs:
+  ia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -q gradio_client pillow
+      - name: rodar
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          ARGS: ${{ inputs.args }}
+        run: |
+          mkdir -p saida
+          eval "python ferramentas/imagem_ia.py $ARGS"
+      - name: enviar
+        if: inputs.enviar == 'sim'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -la saida
+          [ -n "$(ls saida)" ] || exit 0
+          gh release view imagens -R "${{ github.repository }}" >/dev/null 2>&1 || gh release create imagens -R "${{ github.repository }}" -t imagens -n "Imagens geradas por IA"
+          gh release upload imagens saida/* --clobber -R "${{ github.repository }}"
