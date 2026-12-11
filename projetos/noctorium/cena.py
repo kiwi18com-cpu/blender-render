@@ -134,19 +134,19 @@ def R():
     return float(RNG.random())
 
 # ------------------------------------------------------------------ cena
-s = preparar(1, olhar="AgX - Punchy", desfoque_mov=0)
+s = preparar(1, olhar="AgX - Medium High Contrast", desfoque_mov=0)
 s.render.resolution_x, s.render.resolution_y = 1080, 1920
 s.cycles.volume_bounces = 1
 s.cycles.volume_step_rate = 2.0
 s.cycles.transparent_max_bounces = 24
 s.cycles.max_bounces = 8
-s.view_settings.exposure = 0.9
+s.view_settings.exposure = 0.55
 
 # mundo: espaço (estrelas e poeira só pra câmera; luz ambiente azulada fraca)
 w = s.world; nt = w.node_tree; nt.nodes.clear()
 out = nt.nodes.new("ShaderNodeOutputWorld")
 lp = nt.nodes.new("ShaderNodeLightPath")
-amb = nt.nodes.new("ShaderNodeBackground"); amb.inputs[0].default_value = (0.32, 0.36, 0.55, 1); amb.inputs[1].default_value = 0.9
+amb = nt.nodes.new("ShaderNodeBackground"); amb.inputs[0].default_value = (0.22, 0.3, 0.55, 1); amb.inputs[1].default_value = 0.6
 tc = nt.nodes.new("ShaderNodeTexCoord")
 vor = nt.nodes.new("ShaderNodeTexVoronoi"); vor.inputs["Scale"].default_value = 380; vor.feature = "F1"
 vor2 = nt.nodes.new("ShaderNodeTexVoronoi"); vor2.inputs["Scale"].default_value = 140; vor2.feature = "F1"
@@ -177,11 +177,13 @@ mx_ = nt.nodes.new("ShaderNodeMixShader")
 nt.links.new(lp.outputs["Is Camera Ray"], mx_.inputs[0]); nt.links.new(amb.outputs[0], mx_.inputs[1]); nt.links.new(cam_bg.outputs[0], mx_.inputs[2])
 nt.links.new(mx_.outputs[0], out.inputs["Surface"])
 
-# sol
-sl = D.lights.new("sol", "SUN"); sl.energy = 5.5; sl.angle = math.radians(2.0); sl.color = (1.0, 0.95, 0.88)
-so = D.objects.new("sol", sl); ligar(so); so.rotation_euler = (math.radians(52), 0, math.radians(-135))
-fl = D.lights.new("rebote", "SUN"); fl.energy = 0.5; fl.color = (0.6, 0.75, 1.0); fl.angle = math.radians(20)
-fo = D.objects.new("rebote", fl); ligar(fo); fo.rotation_euler = (math.radians(60), 0, math.radians(45))
+# luz de cinema: sol dourado baixo (chave), contorno azul do lado oposto, toque rosa vindo do espaço
+sl = D.lights.new("sol", "SUN"); sl.energy = 7.0; sl.angle = math.radians(1.2); sl.color = (1.0, 0.74, 0.48)
+so = D.objects.new("sol", sl); ligar(so); so.rotation_euler = (math.radians(64), 0, math.radians(-128))
+fl = D.lights.new("contorno", "SUN"); fl.energy = 1.6; fl.color = (0.38, 0.6, 1.0); fl.angle = math.radians(6)
+fo = D.objects.new("contorno", fl); ligar(fo); fo.rotation_euler = (math.radians(70), 0, math.radians(55))
+kl = D.lights.new("espaco_rosa", "SUN"); kl.energy = 0.6; kl.color = (0.95, 0.45, 1.0); kl.angle = math.radians(15)
+ko = D.objects.new("espaco_rosa", kl); ligar(ko); ko.rotation_euler = (math.radians(55), 0, math.radians(150))
 
 # câmera de cima, descendo
 cam = camera(loc=(0, -6.5, 27), alvo=(0, 0.6, 0))
@@ -887,7 +889,7 @@ log("placas criadas", cont)
 s.use_nodes = True
 ct = s.node_tree; ct.nodes.clear()
 rl = ct.nodes.new("CompositorNodeRLayers"); comp = ct.nodes.new("CompositorNodeComposite")
-gl = ct.nodes.new("CompositorNodeGlare"); gl.glare_type = "FOG_GLOW"; gl.quality = "HIGH"; gl.threshold = 1.0; gl.size = 7; gl.mix = -0.55
+gl = ct.nodes.new("CompositorNodeGlare"); gl.glare_type = "FOG_GLOW"; gl.quality = "HIGH"; gl.threshold = 0.85; gl.size = 8; gl.mix = -0.5
 ct.links.new(rl.outputs["Image"], gl.inputs["Image"])
 ld = ct.nodes.new("CompositorNodeLensdist"); ld.use_fit = True; ld.inputs["Dispersion"].default_value = 0.012
 ct.links.new(gl.outputs["Image"], ld.inputs["Image"])
@@ -905,7 +907,10 @@ vg = ct.nodes.new("CompositorNodeMapRange"); vg.inputs[3].default_value = .62; v
 ct.links.new(bl2.outputs["Image"], vg.inputs[0])
 mv = ct.nodes.new("CompositorNodeMixRGB"); mv.blend_type = "MULTIPLY"; mv.inputs[0].default_value = 1
 ct.links.new(mx.outputs["Image"], mv.inputs[1]); ct.links.new(vg.outputs[0], mv.inputs[2])
-ct.links.new(ld.outputs["Image"], comp.inputs["Image"])
+cb = ct.nodes.new("CompositorNodeColorBalance"); cb.correction_method = "LIFT_GAMMA_GAIN"
+cb.lift = (0.94, 1.0, 1.07); cb.gamma = (0.99, 1.0, 1.02); cb.gain = (1.07, 1.0, 0.9)
+ct.links.new(ld.outputs["Image"], cb.inputs["Image"])
+ct.links.new(cb.outputs["Image"], comp.inputs["Image"])
 
 log("cena pronta; renderizando")
 renderizar()
