@@ -159,11 +159,11 @@ def rampa(inp, pts, interp="LINEAR"):
     for p, c in pts[1:-1]:
         e = els.new(p); e.color = (*c, 1)
     nt.links.new(inp, r.inputs["Fac"]); return r
-st1 = rampa(vor.outputs["Distance"], [(0, (4, 4, 4.5)), (0.035, (0, 0, 0)), (1, (0, 0, 0))])
+st1 = rampa(vor.outputs["Distance"], [(0, (6, 6, 7)), (0.05, (0, 0, 0)), (1, (0, 0, 0))])
 st2 = rampa(vor2.outputs["Distance"], [(0, (9, 8, 7)), (0.02, (0, 0, 0)), (1, (0, 0, 0))])
 nz = nt.nodes.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 2.2; nz.inputs["Detail"].default_value = 8
 nt.links.new(tc.outputs["Generated"], nz.inputs["Vector"])
-neb = rampa(nz.outputs["Fac"], [(0.35, (0.004, 0.003, 0.01)), (0.6, (0.035, 0.022, 0.07)), (0.85, (0.06, 0.08, 0.16))], "EASE")
+neb = rampa(nz.outputs["Fac"], [(0.4, (0.0, 0.0, 0.002)), (0.65, (0.012, 0.007, 0.028)), (0.9, (0.03, 0.035, 0.08))], "EASE")
 mul = nt.nodes.new("ShaderNodeMix"); mul.data_type = "RGBA"; mul.blend_type = "MULTIPLY"; mul.inputs[0].default_value = 1
 vor3 = nt.nodes.new("ShaderNodeTexVoronoi"); vor3.inputs["Scale"].default_value = 45; nt.links.new(tc.outputs["Generated"], vor3.inputs["Vector"])
 pick = rampa(vor3.outputs["Color"], [(0, (0.3, 0.3, 0.3)), (1, (1, 1, 1))])
@@ -296,7 +296,7 @@ def mat_agua():
 def mat_baseplate():
     """Baseplate clássico do Roblox: cinza com pinos."""
     m = D.materials.new("baseplate"); m.use_nodes = True; nt = m.node_tree; b = nt.nodes["Principled BSDF"]
-    b.inputs["Base Color"].default_value = (0.36, 0.38, 0.4, 1); b.inputs["Roughness"].default_value = 0.5
+    b.inputs["Base Color"].default_value = (0.2, 0.21, 0.23, 1); b.inputs["Roughness"].default_value = 0.5
     tc = nt.nodes.new("ShaderNodeTexCoord")
     mp = nt.nodes.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (90, 90, 90)
     nt.links.new(tc.outputs["Object"], mp.inputs["Vector"])
@@ -503,10 +503,20 @@ def outonal(ob, nome):
         m2.node_tree.links.new(src, hs.inputs["Color"]); m2.node_tree.links.new(hs.outputs[0], b.inputs["Base Color"])
     return o2
 M_AUT = outonal(M_TREE, "arvore_outono"); M_AUT2 = outonal(M_SHR, "arbusto_outono")
+def escura(ob, nome):
+    o2 = outonal(ob, nome)
+    if o2 is None: return None
+    for ms in o2.data.materials:
+        if ms is None or not ms.use_nodes: continue
+        for nd in ms.node_tree.nodes:
+            if nd.type == "HUE_SAT":
+                nd.inputs["Hue"].default_value = 0.5; nd.inputs["Saturation"].default_value = 0.35; nd.inputs["Value"].default_value = 0.35
+    return o2
+M_FIR_E = escura(M_FIR, "pinho_escuro"); M_PINE_E = escura(M_PINE, "pinho_escuro2")
 
 C_CONIF = colecao("conif", [M_FIR, M_PINE]); C_FOLHA = colecao("folha", [M_TREE, M_SHR, M_TREE, M_SHR2])
 C_OUT = colecao("outono", [M_AUT, M_AUT2, M_AUT]); C_PALM = colecao("palma", [M_PALM, M_PALM2])
-C_MORTA = colecao("morta", [M_DEAD, M_FIR]); C_CACTO = colecao("cacto", [M_QUIV])
+C_MORTA = colecao("morta", [M_FIR_E, M_PINE_E]); C_CACTO = colecao("cacto", [M_QUIV])
 C_POSTE = colecao("poste", [M_LAMP])
 
 _GN = {}
@@ -565,8 +575,8 @@ def construir(b, sd, piv, px, py, hA, r):
     if b == "cidade":
         bloco, rua = .34, .075; passo = bloco + rua
         calc = plast((.6, .6, .58), .85); grama = plast((.28, .5, .22), .9)
-        cores = [(.86, .83, .76), (.74, .42, .33), (.45, .58, .78), (.92, .92, .94), (.95, .78, .45), (.42, .47, .53), (.62, .74, .6), (.86, .52, .58), (.35, .36, .42)]
-        teto = plast((.22, .22, .25), .7); vid = mat("vidro_cid", cor=(.2, .3, .4), rug=.08, metal=.4)
+        cores = [(.9, .8, .62), (.78, .33, .25), (.3, .5, .85), (.93, .93, .95), (.98, .72, .3), (.36, .42, .5), (.5, .75, .52), (.88, .45, .55), (.25, .27, .34), (.95, .55, .25)]
+        teto = plast((.22, .22, .25), .7); vid = mat("vidro_cid", cor=(.18, .26, .36), rug=.08, metal=.4); vid_l = mat("vidro_luz", cor=(.3, .25, .2), rug=.1, emis=(1, .72, .4), forca=2.2)
         I, J = np.nonzero(REG == r)
         xs, ys = CX[I, J], CY[I, J]
         gx0 = math.floor(xs.min() / passo) * passo; gy0 = math.floor(ys.min() / passo) * passo
@@ -589,13 +599,13 @@ def construir(b, sd, piv, px, py, hA, r):
                     for iy in (-1, 1):
                         lx, ly = bx + ix * lote / 2, by + iy * lote / 2
                         w = lote * (.72 + R() * .2); dpt = lote * (.72 + R() * .2)
-                        h = .03 + (R() ** 2) * .32
+                        h = .05 + (R() ** 1.6) * .42
                         cor = cores[int(R() * len(cores))]
                         P(lx, ly, z, w, dpt, h, plast(cor, .55))
                         # faixas de janelas nas fachadas
                         for f in range(int(h / .03)):
                             zz = z + .012 + f * .03
-                            P(lx, ly, zz, w * 1.006, dpt * 1.006, .009, vid)
+                            P(lx, ly, zz, w * 1.006, dpt * 1.006, .009, vid_l if R() < .45 else vid)
                         P(lx, ly, z + h, w * .92, dpt * .92, .006, teto)
                         if R() < .6: P(lx + (R() - .5) * w * .4, ly + (R() - .5) * dpt * .4, z + h + .006, .025, .02, .012, plast((.7, .7, .72)))
                 ruas.append((gx, gy))
@@ -614,13 +624,13 @@ def construir(b, sd, piv, px, py, hA, r):
         log("cidade", len(ruas), "quarteirões")
 
     elif b == "obby":
-        lava = mat_lava_luz((1, .28, .03), 9)
+        lava = mat_lava_luz((1, .3, .04), 2.5)
         zb = chao(cx0, cy0)
-        o = C(cx0, cy0, zb, .55, .006, lava, seg=48)
+        o = C(cx0, cy0, zb, .36, .006, lava, seg=48)
         cores = [(1, .2, .2), (.15, .5, 1), (1, .85, .1), (.2, .9, .35), (.75, .3, 1), (1, .5, .1), (.1, .9, .9)]
         n_ = 26
         for k in range(n_):
-            a = k / n_ * 5.5; rr = .62 - k * .019
+            a = k / n_ * 5.5; rr = .42 - k * .012
             x, y = cx0 + math.cos(a) * rr, cy0 + math.sin(a) * rr
             z = zb + .01 + k * .018
             cor = cores[k % len(cores)]
@@ -756,6 +766,7 @@ def construir(b, sd, piv, px, py, hA, r):
 
 # ------------------------------------------------------------------ constrói as placas
 NUV = mat_nuvem()
+RAIZ = vazio("logo", (0, 0, 0)); RAIZ.rotation_euler = (0, 0, math.radians(15))
 cont = 0
 for r, sd in enumerate(seeds):
     I, J = np.nonzero(REG == r)
@@ -763,7 +774,7 @@ for r, sd in enumerate(seeds):
     b = sd["b"]; base = sd["base"]
     voa = (not sd["big"]) and R() < (.25 if sd.get("furo") else .38)
     px = float(CX[I, J].mean()); py = float(CY[I, J].mean())
-    piv = vazio("placa_%d_%s" % (r, b), (px, py, 0))
+    piv = vazio("placa_%d_%s" % (r, b), (px, py, 0)); piv.parent = RAIZ
     if voa:
         dd = math.hypot(px, py) or 1; k = (-.2 if sd.get("furo") else .4) + R() * .9
         piv.location = (px + px / dd * k, py + py / dd * k, .9 + R() * 2.6)
@@ -860,7 +871,7 @@ for r, sd in enumerate(seeds):
     elif b == "praia":
         arvores(C_PALM, 650, lambda x, y, h: h > .035)
     elif b == "terror":
-        arvores(C_MORTA, 500, lambda x, y, h: True, esc=(.8, 1.5))
+        arvores(C_MORTA, 700, lambda x, y, h: True, esc=(.7, 1.3))
     elif b == "deserto":
         arvores(C_CACTO, 70, lambda x, y, h: h < .2)
     elif b == "campo":
