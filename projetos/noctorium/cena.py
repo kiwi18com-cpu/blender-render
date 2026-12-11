@@ -140,7 +140,7 @@ s.cycles.volume_bounces = 1
 s.cycles.volume_step_rate = 2.0
 s.cycles.transparent_max_bounces = 24
 s.cycles.max_bounces = 8
-s.view_settings.exposure = 0.55
+s.view_settings.exposure = 0.8
 
 # mundo: espaço (estrelas e poeira só pra câmera; luz ambiente azulada fraca)
 w = s.world; nt = w.node_tree; nt.nodes.clear()
@@ -437,10 +437,34 @@ def mascara(b, x, y, h, nz, sd):
         cor[borda] = [.3, .4, .2]
         cor = cor * (.9 + .1 * np.sin(np.where(idp > .5, wx, wy) * 140))[..., None]
     elif b == "castelo":
-        R_ = (np.abs(fbm(x * .9, y * .9) - .5) < .016).astype(float); G_ = ingreme
-    elif b == "neve":
-        R_ = np.clip(ss(.55, .75, h) * ss(.45, .62, nz) + ss(.4, .5, h) * ss(.8, .9, nz), 0, 1)
-        G_ = ss(.22, .14, h) * (1 - ingreme)
+        ped = plast((.66, .63, .58), .85); ped2 = plast((.5, .48, .45), .85)
+        tet = plast((.16, .24, .62), .45); tet2 = plast((.68, .15, .12), .45)
+        x, y = cx0, cy0; z = chao(x, y)
+        lado = .9
+        P(x, y, z, lado * .96, lado * .96, .012, plast((.55, .5, .42), .9))   # pátio
+        for s_ in (-1, 1):
+            P(x + s_ * lado / 2, y, z, .05, lado, .1, ped); P(x, y + s_ * lado / 2, z, lado, .05, .1, ped)
+            for k in range(9):
+                t = -lado / 2 + (k + .5) * lado / 9
+                P(x + s_ * (lado / 2), y + t, z + .1, .055, .03, .018, ped2); P(x + t, y + s_ * (lado / 2), z + .1, .03, .055, .018, ped2)
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                C(x + sx * lado / 2, y + sy * lado / 2, z, .075, .19, ped); K(x + sx * lado / 2, y + sy * lado / 2, z + .19, .095, .14, tet)
+        P(x, y - lado / 2, z, .14, .08, .15, ped2)                              # portão
+        P(x, y + .05, z, .32, .3, .26, ped)                                      # torre de menagem
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                C(x + sx * .16, y + .05 + sy * .15, z, .05, .36, ped); K(x + sx * .16, y + .05 + sy * .15, z + .36, .065, .13, tet2)
+        C(x, y + .05, z + .26, .07, .22, ped); K(x, y + .05, z + .48, .09, .18, tet)
+        bra = plast((.92, .88, .78), .8); mar = plast((.42, .25, .14), .8); tel = plast((.62, .25, .16), .7)
+        for k in range(40):
+            a_ = R() * 6.28; rr = .62 + R() * .55
+            hx, hy = x + math.cos(a_) * rr, y + math.sin(a_) * rr
+            if not ok(hx, hy, .05): continue
+            zz = chao(hx, hy)
+            P(hx, hy, zz, .075, .055, .045, bra if R() < .7 else mar, a_)
+            P(hx, hy, zz + .045, .082, .062, .022, tel if R() < .6 else mar, a_)
+
     elif b == "deserto":
         R_ = (h > .3).astype(float) * (1 - ingreme); G_ = ingreme * (h > .12)
     elif b == "praia":
@@ -599,7 +623,7 @@ def construir(b, sd, piv, px, py, hA, r):
                     for iy in (-1, 1):
                         lx, ly = bx + ix * lote / 2, by + iy * lote / 2
                         w = lote * (.72 + R() * .2); dpt = lote * (.72 + R() * .2)
-                        h = .05 + (R() ** 1.6) * .42
+                        dc = math.hypot(lx - cx0, ly - cy0); h = .05 + (R() ** 1.6) * .3 + max(0, .55 - dc) * .9 * R()
                         cor = cores[int(R() * len(cores))]
                         P(lx, ly, z, w, dpt, h, plast(cor, .55))
                         # faixas de janelas nas fachadas
@@ -778,7 +802,7 @@ for r, sd in enumerate(seeds):
     if voa:
         dd = math.hypot(px, py) or 1; k = (-.2 if sd.get("furo") else .4) + R() * .9
         piv.location = (px + px / dd * k, py + py / dd * k, .9 + R() * 2.6)
-        piv.rotation_euler = ((R() - .5) * .7, (R() - .5) * .7, (R() - .5) * 1.2)
+        piv.rotation_euler = ((R() - .5) * .35, (R() - .5) * .35, (R() - .5) * 1.0)
     hA = lambda x, y: altura(b, x, y, sd) + base
 
     # vértices do topo (cantos das células)
@@ -829,8 +853,8 @@ for r, sd in enumerate(seeds):
         wo = D.objects.new("parede_%d" % r, wm); ligar(wo); wo.parent = piv
     if voa:
         span = math.sqrt(len(I)) * STEP
-        rk = cone(0, 0, base - .5 - span * 1.1, span * .55, span * 1.1, mat_parede("rocha_%d" % r, LADO_TINT.get(b, (1, 1, 1))), pai=piv, seg=9)
-        rk.rotation_euler = (math.pi, 0, 0); rk.location.z = base - .5 - span * .55
+        rk = cone(0, 0, base - .5 - span * .7, span * .55, span * .7, mat_parede("rocha_%d" % r, LADO_TINT.get(b, (1, 1, 1))), pai=piv, seg=9)
+        rk.rotation_euler = (math.pi, 0, 0); rk.location.z = base - .5 - span * .35
         dm = rk.modifiers.new("d", "DISPLACE"); tx = D.textures.new("rk%d" % r, "CLOUDS"); tx.noise_scale = .12; dm.texture = tx; dm.strength = .06
         sb = rk.modifiers.new("s", "SUBSURF"); sb.levels = 2; sb.render_levels = 2
         rk.modifiers.move(1, 0)
@@ -865,7 +889,7 @@ for r, sd in enumerate(seeds):
     elif b == "outono":
         arvores(C_OUT, 1300, lambda x, y, h: fbm(x * 1.6 + 20, y * 1.6, 3) > .4)
     elif b == "castelo":
-        arvores(C_FOLHA, 300, lambda x, y, h: math.hypot(x - sd["x"], y - sd["y"]) > .55)
+        arvores(C_FOLHA, 300, lambda x, y, h: math.hypot(x - sd["x"], y - sd["y"]) > 1.15)
     elif b == "neve":
         arvores(C_CONIF, 700, lambda x, y, h: h < .2)
     elif b == "praia":
