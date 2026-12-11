@@ -437,34 +437,10 @@ def mascara(b, x, y, h, nz, sd):
         cor[borda] = [.3, .4, .2]
         cor = cor * (.9 + .1 * np.sin(np.where(idp > .5, wx, wy) * 140))[..., None]
     elif b == "castelo":
-        ped = plast((.66, .63, .58), .85); ped2 = plast((.5, .48, .45), .85)
-        tet = plast((.16, .24, .62), .45); tet2 = plast((.68, .15, .12), .45)
-        x, y = cx0, cy0; z = chao(x, y)
-        lado = .9
-        P(x, y, z, lado * .96, lado * .96, .012, plast((.55, .5, .42), .9))   # pátio
-        for s_ in (-1, 1):
-            P(x + s_ * lado / 2, y, z, .05, lado, .1, ped); P(x, y + s_ * lado / 2, z, lado, .05, .1, ped)
-            for k in range(9):
-                t = -lado / 2 + (k + .5) * lado / 9
-                P(x + s_ * (lado / 2), y + t, z + .1, .055, .03, .018, ped2); P(x + t, y + s_ * (lado / 2), z + .1, .03, .055, .018, ped2)
-        for sx in (-1, 1):
-            for sy in (-1, 1):
-                C(x + sx * lado / 2, y + sy * lado / 2, z, .075, .19, ped); K(x + sx * lado / 2, y + sy * lado / 2, z + .19, .095, .14, tet)
-        P(x, y - lado / 2, z, .14, .08, .15, ped2)                              # portão
-        P(x, y + .05, z, .32, .3, .26, ped)                                      # torre de menagem
-        for sx in (-1, 1):
-            for sy in (-1, 1):
-                C(x + sx * .16, y + .05 + sy * .15, z, .05, .36, ped); K(x + sx * .16, y + .05 + sy * .15, z + .36, .065, .13, tet2)
-        C(x, y + .05, z + .26, .07, .22, ped); K(x, y + .05, z + .48, .09, .18, tet)
-        bra = plast((.92, .88, .78), .8); mar = plast((.42, .25, .14), .8); tel = plast((.62, .25, .16), .7)
-        for k in range(40):
-            a_ = R() * 6.28; rr = .62 + R() * .55
-            hx, hy = x + math.cos(a_) * rr, y + math.sin(a_) * rr
-            if not ok(hx, hy, .05): continue
-            zz = chao(hx, hy)
-            P(hx, hy, zz, .075, .055, .045, bra if R() < .7 else mar, a_)
-            P(hx, hy, zz + .045, .082, .062, .022, tel if R() < .6 else mar, a_)
-
+        R_ = (np.abs(fbm(x * .9, y * .9) - .5) < .016).astype(float); G_ = ingreme
+    elif b == "neve":
+        R_ = np.clip(ss(.55, .75, h) * ss(.45, .62, nz) + ss(.4, .5, h) * ss(.8, .9, nz), 0, 1)
+        G_ = ss(.22, .14, h) * (1 - ingreme)
     elif b == "deserto":
         R_ = (h > .3).astype(float) * (1 - ingreme); G_ = ingreme * (h > .12)
     elif b == "praia":
@@ -741,26 +717,33 @@ def construir(b, sd, piv, px, py, hA, r):
         nv.data.materials.append(mat_nuvem(1.6, (.75, .72, .85))); nv.parent = piv
 
     elif b == "castelo":
-        ped = plast((.62, .6, .57), .85); tet = plast((.18, .26, .62), .5); tet2 = plast((.65, .16, .14), .5)
+        ped = plast((.66, .63, .58), .85); ped2 = plast((.5, .48, .45), .85)
+        tet = plast((.16, .24, .62), .45); tet2 = plast((.68, .15, .12), .45)
         x, y = cx0, cy0; z = chao(x, y)
-        lado = .5
+        lado = .9
+        P(x, y, z, lado * .96, lado * .96, .012, plast((.55, .5, .42), .9))   # pátio
         for s_ in (-1, 1):
-            P(x + s_ * lado / 2, y, z, .035, lado, .07, ped); P(x, y + s_ * lado / 2, z, lado, .035, .07, ped)
+            P(x + s_ * lado / 2, y, z, .05, lado, .1, ped); P(x, y + s_ * lado / 2, z, lado, .05, .1, ped)
+            for k in range(9):
+                t = -lado / 2 + (k + .5) * lado / 9
+                P(x + s_ * (lado / 2), y + t, z + .1, .055, .03, .018, ped2); P(x + t, y + s_ * (lado / 2), z + .1, .03, .055, .018, ped2)
         for sx in (-1, 1):
             for sy in (-1, 1):
-                C(x + sx * lado / 2, y + sy * lado / 2, z, .045, .12, ped); K(x + sx * lado / 2, y + sy * lado / 2, z + .12, .058, .08, tet)
-        P(x, y, z, .18, .18, .18, ped)
+                C(x + sx * lado / 2, y + sy * lado / 2, z, .075, .19, ped); K(x + sx * lado / 2, y + sy * lado / 2, z + .19, .095, .14, tet)
+        P(x, y - lado / 2, z, .14, .08, .15, ped2)                              # portão
+        P(x, y + .05, z, .32, .3, .26, ped)                                      # torre de menagem
         for sx in (-1, 1):
             for sy in (-1, 1):
-                C(x + sx * .09, y + sy * .09, z, .03, .24, ped); K(x + sx * .09, y + sy * .09, z + .24, .04, .07, tet2)
-        K(x, y, z + .18, .11, .1, tet, seg=4)
-        bra = plast((.9, .88, .8), .8); mar = plast((.45, .28, .16), .8)
-        for k in range(18):
-            a = R() * 6.28; rr = .4 + R() * .45
-            hx, hy = x + math.cos(a) * rr, y + math.sin(a) * rr
-            if not ok(hx, hy, .04): continue
+                C(x + sx * .16, y + .05 + sy * .15, z, .05, .36, ped); K(x + sx * .16, y + .05 + sy * .15, z + .36, .065, .13, tet2)
+        C(x, y + .05, z + .26, .07, .22, ped); K(x, y + .05, z + .48, .09, .18, tet)
+        bra = plast((.92, .88, .78), .8); mar = plast((.42, .25, .14), .8); tel = plast((.62, .25, .16), .7)
+        for k in range(40):
+            a_ = R() * 6.28; rr = .62 + R() * .55
+            hx, hy = x + math.cos(a_) * rr, y + math.sin(a_) * rr
+            if not ok(hx, hy, .05): continue
             zz = chao(hx, hy)
-            P(hx, hy, zz, .05, .035, .03, bra, a); t = P(hx, hy, zz + .03, .056, .04, .018, mar, a)
+            P(hx, hy, zz, .075, .055, .045, bra if R() < .7 else mar, a_)
+            P(hx, hy, zz + .045, .082, .062, .022, tel if R() < .6 else mar, a_)
 
     elif b == "deserto":
         mad = plast((.55, .36, .2), .9); mad2 = plast((.42, .27, .15), .9)
