@@ -1,0 +1,52 @@
+name: modelo3d
+# Gera um modelo 3D (.glb) a partir de texto ou imagem, pelo Hunyuan3D no Hugging Face.
+on:
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: "api (inspeciona) ou gerar"
+        required: true
+        default: "gerar"
+      nome:
+        description: "nome do arquivo, ex. espada_01"
+        required: false
+        default: "teste"
+      descricao:
+        description: "descrição do objeto (em inglês fica melhor)"
+        required: false
+        default: ""
+      imagem:
+        description: "URL de uma imagem (opcional; se vazio, gera pela descrição)"
+        required: false
+        default: ""
+run-name: modelo3d ${{ inputs.modo }} ${{ inputs.nome }}
+permissions:
+  contents: write
+jobs:
+  gerar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -q gradio_client
+      - name: rodar
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          mkdir -p saida
+          if [ "${{ inputs.modo }}" = "api" ]; then
+            python ferramentas/modelo3d.py api
+          else
+            python ferramentas/modelo3d.py gerar "${{ inputs.nome }}" "${{ inputs.descricao }}" "${{ inputs.imagem }}"
+          fi
+      - name: enviar
+        if: inputs.modo != 'api'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -la saida
+          gh release view modelos -R "${{ github.repository }}" >/dev/null 2>&1 || gh release create modelos -R "${{ github.repository }}" -t modelos -n "Modelos 3D gerados"
+          gh release upload modelos saida/* --clobber -R "${{ github.repository }}"
