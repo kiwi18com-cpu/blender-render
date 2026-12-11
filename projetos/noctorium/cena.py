@@ -576,6 +576,43 @@ def espalhar(nome, col, pts, pai):
     md = ob.modifiers.new("inst", "NODES"); md.node_group = gn_instancias(col)
     log("espalhou", nome, len(pts))
 
+
+def mat_predios():
+    """Prédios: cor por atributo, janelas (vidro + algumas acesas) desenhadas pelo shader nas fachadas."""
+    if "predios" in D.materials: return D.materials["predios"]
+    m = D.materials.new("predios"); m.use_nodes = True; nt = m.node_tree; b = nt.nodes["Principled BSDF"]
+    ac = nt.nodes.new("ShaderNodeAttribute"); ac.attribute_name = "cor"
+    aj = nt.nodes.new("ShaderNodeAttribute"); aj.attribute_name = "jan"
+    tc = nt.nodes.new("ShaderNodeTexCoord"); sx = nt.nodes.new("ShaderNodeSeparateXYZ"); nt.links.new(tc.outputs["Object"], sx.inputs[0])
+    ge = nt.nodes.new("ShaderNodeNewGeometry"); sn = nt.nodes.new("ShaderNodeSeparateXYZ"); nt.links.new(ge.outputs["Normal"], sn.inputs[0])
+    def M(op, a, b_=None, v=None):
+        n_ = nt.nodes.new("ShaderNodeMath"); n_.operation = op
+        if isinstance(a, float): n_.inputs[0].default_value = a
+        else: nt.links.new(a, n_.inputs[0])
+        if b_ is not None:
+            if isinstance(b_, float): n_.inputs[1].default_value = b_
+            else: nt.links.new(b_, n_.inputs[1])
+        return n_.outputs[0]
+    andar = M("LESS_THAN", M("FRACT", M("MULTIPLY", sx.outputs["Z"], 95.0)), 0.55)
+    xy = M("ADD", sx.outputs["X"], sx.outputs["Y"])
+    coluna = M("LESS_THAN", M("FRACT", M("MULTIPLY", xy, 120.0)), 0.62)
+    lado = M("LESS_THAN", M("ABSOLUTE", sn.outputs["Z"]), 0.5)
+    janela = M("MULTIPLY", M("MULTIPLY", andar, coluna), M("MULTIPLY", lado, aj.outputs["Fac"]))
+    cel = nt.nodes.new("ShaderNodeVectorMath"); cel.operation = "MULTIPLY"; cel.inputs[1].default_value = (120, 120, 95)
+    nt.links.new(tc.outputs["Object"], cel.inputs[0])
+    fl = nt.nodes.new("ShaderNodeVectorMath"); fl.operation = "FLOOR"; nt.links.new(cel.outputs[0], fl.inputs[0])
+    wn = nt.nodes.new("ShaderNodeTexWhiteNoise"); wn.noise_dimensions = "3D"; nt.links.new(fl.outputs[0], wn.inputs["Vector"])
+    acesa = M("MULTIPLY", M("GREATER_THAN", wn.outputs["Value"], 0.62), janela)
+    vid = (0.06, 0.09, 0.14)
+    col = mix_rgb(nt, janela, ac.outputs["Color"], vid)
+    nt.links.new(col, b.inputs["Base Color"])
+    rg = nt.nodes.new("ShaderNodeMapRange"); rg.inputs[3].default_value = 0.6; rg.inputs[4].default_value = 0.08
+    nt.links.new(janela, rg.inputs[0]); nt.links.new(rg.outputs[0], b.inputs["Roughness"])
+    b.inputs["Emission Color"].default_value = (1.0, 0.72, 0.42, 1)
+    nt.links.new(M("MULTIPLY", acesa, 2.6), b.inputs["Emission Strength"])
+    b.inputs["Coat Weight"].default_value = 0.1
+    return m
+
 # ------------------------------------------------------------------ construções estilo Roblox (parts)
 def construir(b, sd, piv, px, py, hA, r):
     L = lambda x, y: (x - px, y - py)
@@ -597,55 +634,66 @@ def construir(b, sd, piv, px, py, hA, r):
         I, J = np.nonzero(REG == r); q = len(I) // 2; cx0, cy0 = float(CX[I[q], J[q]]), float(CY[I[q], J[q]])
 
     if b == "cidade":
-        bloco, rua = .34, .075; passo = bloco + rua
-        calc = plast((.6, .6, .58), .85); grama = plast((.28, .5, .22), .9)
-        cores = [(.9, .8, .62), (.78, .33, .25), (.3, .5, .85), (.93, .93, .95), (.98, .72, .3), (.36, .42, .5), (.5, .75, .52), (.88, .45, .55), (.25, .27, .34), (.95, .55, .25)]
-        teto = plast((.22, .22, .25), .7); vid = mat("vidro_cid", cor=(.18, .26, .36), rug=.08, metal=.4); vid_l = mat("vidro_luz", cor=(.3, .25, .2), rug=.1, emis=(1, .72, .4), forca=2.2)
+        # cidade densa: todos os prédios num objeto só; janelas por shader
+        bm = bmesh.new()
+        lc = bm.loops.layers.float_color.new("cor"); lj = bm.loops.layers.float_color.new("jan")
+        def caixa_bm(x, y, z, w, d, h, cor, jan=1.0, giro=0.0):
+            mtx = Matrix.Translation((x - px, y - py, z + h / 2)) @ Matrix.Rotation(giro, 4, "Z") @ Matrix.Diagonal((w, d, h, 1))
+            vs = bmesh.ops.create_cube(bm, size=1.0, matrix=mtx)["verts"]
+            fs = {f for v in vs for f in v.link_faces}
+            for f in fs:
+                for l in f.loops:
+                    l[lc] = (*cor, 1); l[lj] = (jan, jan, jan, 1)
+        bloco, rua = .19, .042; passo = bloco + rua
+        cores = [(.9, .8, .62), (.78, .33, .25), (.3, .5, .85), (.93, .93, .95), (.98, .72, .3), (.36, .42, .5),
+                 (.5, .75, .52), (.88, .45, .55), (.25, .27, .34), (.95, .55, .25), (.7, .72, .76), (.55, .4, .3)]
         I, J = np.nonzero(REG == r)
         xs, ys = CX[I, J], CY[I, J]
+        mxr = max(float(np.ptp(xs)), float(np.ptp(ys))) / 2
         gx0 = math.floor(xs.min() / passo) * passo; gy0 = math.floor(ys.min() / passo) * passo
-        ruas = []
+        nb = 0; ruas = []
         for gx in np.arange(gx0, xs.max(), passo):
             for gy in np.arange(gy0, ys.max(), passo):
                 bx, by = gx + rua + bloco / 2, gy + rua + bloco / 2
-                if not ok(bx, by, bloco / 2 + .03): continue
+                if not ok(bx, by, .04): continue
                 z = chao(bx, by)
-                P(bx, by, z, bloco, bloco, .012, calc)
-                z += .012
-                if R() < .16:
-                    P(bx, by, z, bloco * .86, bloco * .86, .004, grama)
-                    for _ in range(6):
-                        tx, ty = bx + (R() - .5) * bloco * .7, by + (R() - .5) * bloco * .7
-                        espalhar("parque", C_FOLHA, [(*L(tx, ty), z, .7 + R() * .4)], piv)
+                caixa_bm(bx, by, z, bloco, bloco, .008, (.58, .58, .56), 0)
+                z += .008
+                ruas.append((gx, gy)); nb += 1
+                if R() < .06:
+                    caixa_bm(bx, by, z, bloco * .9, bloco * .9, .003, (.25, .45, .2), 0)
+                    espalhar("parque", C_FOLHA, [(*L(bx + (R() - .5) * bloco * .6, by + (R() - .5) * bloco * .6), z, .6 + R() * .4) for _ in range(5)], piv)
                     continue
-                lote = bloco / 2
-                for ix in (-1, 1):
-                    for iy in (-1, 1):
-                        lx, ly = bx + ix * lote / 2, by + iy * lote / 2
-                        w = lote * (.72 + R() * .2); dpt = lote * (.72 + R() * .2)
-                        dc = math.hypot(lx - cx0, ly - cy0); h = .05 + (R() ** 1.6) * .3 + max(0, .55 - dc) * .9 * R()
+                dc = math.hypot(bx - cx0, by - cy0) / max(mxr, .3)
+                k = 3 if R() < .55 else 2
+                lote = bloco / k
+                for ix in range(k):
+                    for iy in range(k):
+                        lx = bx - bloco / 2 + (ix + .5) * lote; ly = by - bloco / 2 + (iy + .5) * lote
+                        if not ok(lx, ly, .02): continue
+                        w = lote * (.84 + R() * .12); d = lote * (.84 + R() * .12)
+                        h = .03 + R() ** 1.5 * .12 + max(0, 1 - dc) ** 2 * R() * .55
                         cor = cores[int(R() * len(cores))]
-                        P(lx, ly, z, w, dpt, h, plast(cor, .55))
-                        # faixas de janelas nas fachadas
-                        for f in range(int(h / .03)):
-                            zz = z + .012 + f * .03
-                            P(lx, ly, zz, w * 1.006, dpt * 1.006, .009, vid_l if R() < .45 else vid)
-                        P(lx, ly, z + h, w * .92, dpt * .92, .006, teto)
-                        if R() < .6: P(lx + (R() - .5) * w * .4, ly + (R() - .5) * dpt * .4, z + h + .006, .025, .02, .012, plast((.7, .7, .72)))
-                ruas.append((gx, gy))
-        # carros nas ruas
-        carros = [(.85, .1, .1), (.1, .3, .85), (.95, .95, .95), (.1, .1, .1), (.95, .75, .1), (.2, .65, .3)]
+                        caixa_bm(lx, ly, z, w, d, h, cor, 1)
+                        caixa_bm(lx, ly, z + h, w * .9, d * .9, .004, (.2, .2, .22), 0)
+                        if h > .2 and R() < .5:
+                            caixa_bm(lx, ly, z + h, w * .55, d * .55, h * .18, cor, 1)
+                        if R() < .7:
+                            caixa_bm(lx + (R() - .5) * w * .4, ly + (R() - .5) * d * .4, z + h + .004, .012, .01, .007, (.75, .75, .78), 0)
+        carros = [(.85, .1, .1), (.1, .3, .85), (.95, .95, .95), (.08, .08, .08), (.95, .75, .1), (.2, .65, .3), (.6, .6, .62)]
         for (gx, gy) in ruas:
-            for _ in range(2):
+            for _ in range(4):
                 if R() < .5:
-                    x, y = gx + rua / 2 + (R() - .5) * .02, gy + R() * passo; g = math.pi / 2
+                    x, y, g = gx + rua / 2 + (R() - .5) * .016, gy + R() * passo, math.pi / 2
                 else:
-                    x, y = gx + R() * passo, gy + rua / 2 + (R() - .5) * .02; g = 0
-                if not ok(x, y, .02): continue
+                    x, y, g = gx + R() * passo, gy + rua / 2 + (R() - .5) * .016, 0
+                if not ok(x, y, .015): continue
                 z = chao(x, y); c_ = carros[int(R() * len(carros))]
-                P(x, y, z, .034, .016, .009, plast(c_, .3), g)
-                P(x, y, z + .009, .018, .014, .006, plast((.15, .2, .25), .1), g)
-        log("cidade", len(ruas), "quarteirões")
+                caixa_bm(x, y, z, .022, .011, .007, c_, 0, g); caixa_bm(x, y, z + .007, .012, .01, .004, (.12, .15, .2), 0, g)
+        me = D.meshes.new("cidade"); bm.to_mesh(me); bm.free()
+        me.materials.append(mat_predios())
+        ob = D.objects.new("cidade_%d" % r, me); ligar(ob); ob.parent = piv
+        log("cidade", nb, "quarteirões", len(me.polygons), "faces")
 
     elif b == "obby":
         lava = mat_lava_luz((1, .3, .04), 2.5)
