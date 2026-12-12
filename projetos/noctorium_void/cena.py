@@ -155,7 +155,7 @@ def mat_nuvem_vortice(nome, semente, giro_k=2.4, forte=2.2):
     u = mat_op(n, l, "ADD", a, mat_op(n, l, "MULTIPLY", lnr, giro_k))
     cx = n("ShaderNodeCombineXYZ"); l(mat_op(n, l, "SINE", u), cx.inputs[0]); l(mat_op(n, l, "COSINE", u), cx.inputs[1]); l(mat_op(n, l, "MULTIPLY", r, 3.0), cx.inputs[2])
     nz_ = n("ShaderNodeTexNoise"); nz_.inputs["Scale"].default_value = 1.6; nz_.inputs["Detail"].default_value = 12; nz_.inputs["Roughness"].default_value = 0.62
-    nz_.inputs["W"].default_value = semente; nz_.noise_dimensions = "4D"; l(cx.outputs[0], nz_.inputs["Vector"])
+    nz_.noise_dimensions = "4D"; nz_.inputs[1].default_value = semente; l(cx.outputs[0], nz_.inputs["Vector"])
     anel = mat_op(n, l, "MULTIPLY", suave(n, l, r, .1, .34), mat_op(n, l, "SUBTRACT", 1.0, suave(n, l, r, .68, 1.0)))
     dens = mat_op(n, l, "MULTIPLY", suave(n, l, nz_.outputs["Fac"], .42, .66), anel)
     brilho = mat_op(n, l, "MULTIPLY", mat_op(n, l, "POWER", mat_op(n, l, "SUBTRACT", 1.0, r), 2.2), nz_.outputs["Fac"])
@@ -172,7 +172,7 @@ def mat_nuvem_vortice(nome, semente, giro_k=2.4, forte=2.2):
 def mat_bracos(nome, cor, semente, k=5.0, forte=10):
     m, t, n, l = no_mat(nome)
     r, a = polar(t, n, l)
-    nz_ = n("ShaderNodeTexNoise"); nz_.inputs["Scale"].default_value = 3; nz_.inputs["W"].default_value = semente; nz_.noise_dimensions = "4D"
+    nz_ = n("ShaderNodeTexNoise"); nz_.inputs["Scale"].default_value = 3; nz_.noise_dimensions = "4D"; nz_.inputs[1].default_value = semente
     tc_ = n("ShaderNodeTexCoord"); l(tc_.outputs["Object"], nz_.inputs["Vector"])
     u = mat_op(n, l, "ADD", mat_op(n, l, "MULTIPLY", a, 2.0), mat_op(n, l, "MULTIPLY", mat_op(n, l, "LOGARITHM", r, 2.718), k))
     u = mat_op(n, l, "ADD", u, mat_op(n, l, "MULTIPLY", nz_.outputs["Fac"], 2.5))
