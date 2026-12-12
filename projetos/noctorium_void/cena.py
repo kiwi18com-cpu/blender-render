@@ -65,9 +65,9 @@ s.view_settings.exposure = 0.4
 s.cycles.max_bounces = 6
 s.cycles.transparent_max_bounces = 32
 
-CAM = Vector((0, 0, 60)); PITCH = math.radians(-5)
+CAM = Vector((0, 0, 75)); PITCH = math.radians(-5.5)
 cam = camera(loc=tuple(CAM), alvo=tuple(CAM + Vector((0, math.cos(PITCH), math.sin(PITCH)))))
-cam.data.sensor_fit = "VERTICAL"; cam.data.lens_unit = "FOV"; cam.data.angle = math.radians(75); cam.data.clip_end = 20000
+cam.data.sensor_fit = "VERTICAL"; cam.data.lens_unit = "FOV"; cam.data.angle = math.radians(95); cam.data.clip_end = 20000
 def dirv(az, el):
     az, el = math.radians(az), math.radians(el)
     return Vector((math.sin(az) * math.cos(el), math.cos(az) * math.cos(el), math.sin(el)))
@@ -109,8 +109,8 @@ dp = N("ShaderNodeVectorMath"); dp.operation = "DOT_PRODUCT"; Lk(tc.outputs["Gen
 md = N("ShaderNodeMapRange"); md.inputs[1].default_value = 0.8; md.inputs[2].default_value = 1.0; Lk(dp.outputs["Value"], md.inputs[0])
 p1 = N("ShaderNodeMath"); p1.operation = "POWER"; p1.inputs[1].default_value = 6; Lk(md.outputs[0], p1.inputs[0])
 p2 = N("ShaderNodeMath"); p2.operation = "POWER"; p2.inputs[1].default_value = 80; Lk(md.outputs[0], p2.inputs[0])
-g1 = N("ShaderNodeMix"); g1.data_type = "RGBA"; g1.blend_type = "MULTIPLY"; g1.inputs[0].default_value = 1; Lk(p1.outputs[0], g1.inputs[6]); g1.inputs[7].default_value = (2.2, 0.9, 2.6, 1)
-g2 = N("ShaderNodeMix"); g2.data_type = "RGBA"; g2.blend_type = "MULTIPLY"; g2.inputs[0].default_value = 1; Lk(p2.outputs[0], g2.inputs[6]); g2.inputs[7].default_value = (60, 55, 70, 1)
+g1 = N("ShaderNodeMix"); g1.data_type = "RGBA"; g1.blend_type = "MULTIPLY"; g1.inputs[0].default_value = 1; Lk(p1.outputs[0], g1.inputs[6]); g1.inputs[7].default_value = (1.2, 0.45, 1.5, 1)
+g2 = N("ShaderNodeMix"); g2.data_type = "RGBA"; g2.blend_type = "MULTIPLY"; g2.inputs[0].default_value = 1; Lk(p2.outputs[0], g2.inputs[6]); g2.inputs[7].default_value = (14, 12, 18, 1)
 alto = N("ShaderNodeMapRange"); alto.inputs[1].default_value = -0.02; alto.inputs[2].default_value = 0.06; Lk(sep.outputs["Z"], alto.inputs[0])
 estrelas = soma(st.outputs["Color"], st2.outputs["Color"])
 cor = soma(ceu.outputs["Color"], soma(neb.outputs["Color"], estrelas))
@@ -120,9 +120,9 @@ mx_ = N("ShaderNodeMixShader"); Lk(lp.outputs["Is Camera Ray"], mx_.inputs[0]); 
 Lk(mx_.outputs[0], out.inputs["Surface"])
 
 # luz: o núcleo do vórtice ilumina tudo de frente (contraluz), preenchimento frio por trás da câmera
-sl = D.lights.new("nucleo", "SUN"); sl.energy = 4.5; sl.color = (0.9, 0.72, 1.0); sl.angle = math.radians(3)
+sl = D.lights.new("nucleo", "SUN"); sl.energy = 2.2; sl.color = (0.9, 0.72, 1.0); sl.angle = math.radians(3)
 so = D.objects.new("nucleo", sl); ligar(so); so.rotation_mode = "QUATERNION"; so.rotation_quaternion = RIFT.to_track_quat("Z", "Y")
-fl = D.lights.new("preench", "SUN"); fl.energy = 1.6; fl.color = (0.55, 0.65, 1.0); fl.angle = math.radians(10)
+fl = D.lights.new("preench", "SUN"); fl.energy = 0.9; fl.color = (0.55, 0.65, 1.0); fl.angle = math.radians(10)
 fo = D.objects.new("preench", fl); ligar(fo); fo.rotation_mode = "QUATERNION"; fo.rotation_quaternion = dirv(180, 40).to_track_quat("Z", "Y")
 
 # ------------------------------------------------------------------ nós de material
@@ -186,7 +186,7 @@ def mat_bracos(nome, cor, semente, k=5.0, forte=10):
 def mat_clarão(nome):
     m, t, n, l = no_mat(nome)
     r, a = polar(t, n, l)
-    f = mat_op(n, l, "MULTIPLY", mat_op(n, l, "POWER", mat_op(n, l, "SUBTRACT", 1.0, mat_op(n, l, "MINIMUM", r, 1.0)), 12), 70)
+    f = mat_op(n, l, "MULTIPLY", mat_op(n, l, "POWER", mat_op(n, l, "SUBTRACT", 1.0, mat_op(n, l, "MINIMUM", r, 1.0)), 12), 16)
     em = n("ShaderNodeEmission"); em.inputs["Color"].default_value = (0.95, 0.85, 1.0, 1); l(f, em.inputs["Strength"])
     tr = n("ShaderNodeBsdfTransparent"); ad = n("ShaderNodeAddShader"); l(tr.outputs[0], ad.inputs[0]); l(em.outputs[0], ad.inputs[1])
     o = n("ShaderNodeOutputMaterial"); l(ad.outputs[0], o.inputs["Surface"])
@@ -218,7 +218,7 @@ NR, NC = 460, 320
 t_ = np.linspace(0, 1, NR) ** 1.0
 YS = 38 * (3200 / 38) ** t_
 GY = np.repeat(YS[:, None], NC, 1)
-GX = (np.linspace(-1, 1, NC)[None, :]) * (GY * 0.5 + 35)
+GX = (np.linspace(-1, 1, NC)[None, :]) * (GY * 0.7 + 60)
 GZ = altura(GX, GY)
 vs = np.stack([GX, GY, GZ], -1).reshape(-1, 3)
 ii, jj = np.meshgrid(np.arange(NR - 1), np.arange(NC - 1), indexing="ij")
@@ -242,7 +242,7 @@ def pontilhado(t, n, l, escala, mascara_esc, forte, limiar=(.45, .62), raio=.09)
     cor.inputs[6].default_value = (0.85, 0.92, 1.0, 1); cor.inputs[7].default_value = (0.35, 1.0, 0.8, 1)
     f = mat_op(n, l, "MULTIPLY", mat_op(n, l, "MULTIPLY", pt, msk), forte)
     return cor.outputs[2], f
-def neblina(t, n, l, sup, cor=(0.07, 0.04, 0.12), dist=1300.0):
+def neblina(t, n, l, sup, cor=(0.035, 0.02, 0.06), dist=1600.0):
     cd = n("ShaderNodeCameraData")
     f = mat_op(n, l, "SUBTRACT", 1.0, mat_op(n, l, "EXPONENT", mat_op(n, l, "DIVIDE", mat_op(n, l, "MULTIPLY", cd.outputs["View Distance"], -1.0), dist)))
     em = n("ShaderNodeEmission"); em.inputs["Color"].default_value = (*cor, 1); em.inputs["Strength"].default_value = 1.0
@@ -250,12 +250,13 @@ def neblina(t, n, l, sup, cor=(0.07, 0.04, 0.12), dist=1300.0):
     return ms.outputs[0]
 def mat_void(nome, base=(0.006, 0.006, 0.01), escala=0.8, mascara=0.05, forte=5.0, limiar=(.45, .62), raio=.09):
     m, t, n, l = no_mat(nome)
-    b = n("ShaderNodeBsdfPrincipled"); b.inputs["Base Color"].default_value = (*base, 1); b.inputs["Roughness"].default_value = 0.55
+    b = n("ShaderNodeBsdfPrincipled"); b.inputs["Base Color"].default_value = (*base, 1); b.inputs["Roughness"].default_value = 1.0
+    b.inputs["Specular IOR Level"].default_value = 0.0
     c, f = pontilhado(t, n, l, escala, mascara, forte, limiar, raio)
     l(c, b.inputs["Emission Color"]); l(f, b.inputs["Emission Strength"])
     o = n("ShaderNodeOutputMaterial"); l(neblina(t, n, l, b.outputs[0]), o.inputs["Surface"])
     return m
-me.materials.append(mat_void("chao_void", (0.012, 0.011, 0.018), 0.45, 0.03, 2.5, (.5, .66), .1))
+me.materials.append(mat_void("chao_void", (0.004, 0.004, 0.006), 0.5, 0.03, 1.6, (.52, .68), .09))
 pôr(D.objects.new("chao", me), C_CHAO)
 log("chão pronto")
 
@@ -300,13 +301,13 @@ def objeto_bm(nome, bm, mat_, col):
     ob = D.objects.new(nome, me_); pôr(ob, col); return ob
 
 # torre central apontando pro vórtice
-SPX, SPY = 0.0, 430.0
+SPX, SPY = 0.0, 560.0
 z0 = float(altura(np.array([SPX]), np.array([SPY]))[0]) - 1
-bm = bmesh.new(); topo = torre(bm, SPX, SPY, z0, 150, 13, 26)
-for q in range(14):
-    an = R() * 6.28; dd = 16 + R() * 34
+bm = bmesh.new(); topo = torre(bm, SPX, SPY, z0, 240, 19, 30)
+for q in range(22):
+    an = R() * 6.28; dd = 22 + R() * 50
     x, y = SPX + math.cos(an) * dd, SPY + math.sin(an) * dd * .8
-    torre(bm, x, y, z0, 30 + R() * 70, 3 + R() * 4, 6 + int(R() * 6))
+    torre(bm, x, y, z0, 40 + R() * 100, 4 + R() * 6, 6 + int(R() * 6))
 for q in range(6):
     an = R() * 6.28; hz = z0 + 30 + R() * 70
     bmesh.ops.create_cube(bm, size=1, matrix=Matrix.Translation((SPX + math.cos(an) * 18, SPY + math.sin(an) * 14, hz)) @ Matrix.Rotation(an, 4, "Z") @ Matrix.Diagonal((34, 2.2, 1.6, 1)))
@@ -315,22 +316,23 @@ log("torre central topo", round(topo, 1))
 
 # cidade em volta e torres espalhadas até o horizonte
 bm = bmesh.new(); cont = 0
-for q in range(230):
-    if q < 120:
-        x = SPX + RNG.normal() * 110; y = SPY + RNG.normal() * 140
+for q in range(260):
+    if q < 210:
+        x = SPX + RNG.normal() * 120; y = SPY + RNG.normal() * 150
     else:
-        y = 70 + R() ** 1.4 * 1500; x = (R() - .5) * 2 * (y * .45 + 20)
-    if y < 55 or abs(x) > y * .5 + 30: continue
+        y = 70 + R() ** 1.4 * 1500; x = (R() - .5) * 2 * (y * .62 + 20)
+    if y < 55 or abs(x) > y * .66 + 30: continue
     if math.hypot(x - SPX, (y - SPY) * .8) < 45: continue
     zz = float(altura(np.array([x]), np.array([y]))[0]) - .5
     escala_ = 1 + y / 900
-    torre(bm, x, y, zz, (6 + R() ** 2 * 40) * escala_, (1.4 + R() * 3) * escala_, 3 + int(R() * 5), R() < .7)
+    perto = math.exp(-((x - SPX) ** 2 + (y - SPY) ** 2) / (2 * 160 ** 2))
+    torre(bm, x, y, zz, (6 + R() ** 2 * 30 + 50 * perto * R()) * escala_, (1.4 + R() * 3) * escala_, 3 + int(R() * 5), R() < .7)
     cont += 1
 objeto_bm("cidade_void", bm, M_VOID, C_VOID)
 # pilares e lápides pequenas perto
 bm = bmesh.new()
-for q in range(700):
-    y = 45 + R() ** 1.8 * 600; x = (R() - .5) * 2 * (y * .48 + 25)
+for q in range(450):
+    y = 45 + R() ** 1.8 * 700; x = (R() - .5) * 2 * (y * .62 + 25)
     zz = float(altura(np.array([x]), np.array([y]))[0]) - .3
     h = .8 + R() * 3.5; r = .3 + R() * .9
     if R() < .5:
@@ -344,13 +346,13 @@ log("cidade do void", cont, "torres")
 # partículas brancas flutuando (fantasminhas)
 M_PART = D.materials.new("particula"); M_PART.use_nodes = True
 bp_ = M_PART.node_tree.nodes["Principled BSDF"]; bp_.inputs["Base Color"].default_value = (0, 0, 0, 1)
-bp_.inputs["Emission Color"].default_value = (0.8, 0.95, 1.0, 1); bp_.inputs["Emission Strength"].default_value = 8
+bp_.inputs["Emission Color"].default_value = (0.8, 0.95, 1.0, 1); bp_.inputs["Emission Strength"].default_value = 5
 bm = bmesh.new()
-for q in range(900):
-    y = 50 + R() ** 1.3 * 800; x = (R() - .5) * 2 * (y * .48 + 20)
+for q in range(1400):
+    y = 50 + R() ** 1.3 * 900; x = (R() - .5) * 2 * (y * .62 + 20)
     zz = float(altura(np.array([x]), np.array([y]))[0]) + 1 + R() ** 2 * 70
     if math.hypot(x - SPX, y - SPY) < 120: zz += R() * 80
-    bmesh.ops.create_icosphere(bm, subdivisions=1, radius=.12 + R() * .3 * (1 + y / 400), matrix=Matrix.Translation((x, y, zz)))
+    bmesh.ops.create_icosphere(bm, subdivisions=1, radius=(.05 + R() * .12) * (1 + y / 300), matrix=Matrix.Translation((x, y, zz)))
 objeto_bm("particulas", bm, M_PART, C_CHAO)
 
 # ------------------------------------------------------------------ pedaços do multiverso (Hunyuan3D) sendo puxados pro vórtice
@@ -380,7 +382,7 @@ def importar(nome):
     pôr(ob, C_CEU); log("modelo", nome, len(ob.data.polygons)); return ob
 
 # (az, el, distância, tamanho)
-LUGARES = [(-15, 26, 240, 52), (15, 29, 290, 58), (-17, 11, 190, 34), (17, 12, 210, 36), (4, 33, 360, 44)]
+LUGARES = [(-13, 27, 330, 30), (12, 31, 380, 34), (-15, 12, 300, 22), (15, 14, 320, 24), (3, 36, 470, 28)]
 PECAS = []
 for i, (az, el, d, tam) in enumerate(LUGARES):
     ob = importar("pedaco_%d.glb" % (i + 1))
@@ -388,12 +390,12 @@ for i, (az, el, d, tam) in enumerate(LUGARES):
     ob.rotation_euler = ((R() - .5) * 1.4, (R() - .5) * 1.4, R() * 6.28)
     PECAS.append((ob, tam))
 # cópias pequenas lá longe (outros pedaços de mundo chegando)
-for q in range(9):
+for q in range(14):
     src, _ = PECAS[q % 5]
     c_ = D.objects.new("pedaco_longe_%d" % q, src.data); pôr(c_, C_CEU)
     az = (R() - .5) * 46; el = 6 + R() * 30
     if abs(az) < 6 and el < 24: az += 12 * (1 if az >= 0 else -1)
-    d = 500 + R() * 700; c_.location = CAM + dirv(az, el) * d; c_.scale = (d * (.025 + R() * .03),) * 3
+    d = 550 + R() * 800; c_.location = CAM + dirv(az, el) * d; c_.scale = (d * (.018 + R() * .025),) * 3
     c_.rotation_euler = (R() * 6.28, R() * 6.28, R() * 6.28)
     PECAS.append((c_, c_.scale[0]))
 
@@ -401,10 +403,10 @@ for q in range(9):
 M_PEDRA = D.materials.new("pedra"); M_PEDRA.use_nodes = True
 bpd = M_PEDRA.node_tree.nodes["Principled BSDF"]; bpd.inputs["Base Color"].default_value = (0.09, 0.07, 0.08, 1); bpd.inputs["Roughness"].default_value = .9
 bm = bmesh.new()
-for q in range(260):
-    az = (R() - .5) * 50; el = 3 + R() * 32; d = 110 + R() ** .8 * 900
+for q in range(200):
+    az = (R() - .5) * 56; el = 6 + R() * 34; d = 200 + R() ** .8 * 900
     p = CAM + dirv(az, el) * d
-    r = d * (.002 + R() ** 3 * .012)
+    r = d * (.0015 + R() ** 3 * .008)
     novos = bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1)["verts"]
     ph = R() * 10
     for v in novos:
@@ -417,7 +419,7 @@ objeto_bm("pedras", bm, M_PEDRA, C_CEU)
 # raios de energia do núcleo até os pedaços
 M_RAIO = D.materials.new("raio"); M_RAIO.use_nodes = True
 br_ = M_RAIO.node_tree.nodes["Principled BSDF"]; br_.inputs["Base Color"].default_value = (0, 0, 0, 1)
-br_.inputs["Emission Color"].default_value = (1.0, 0.32, 0.88, 1); br_.inputs["Emission Strength"].default_value = 30
+br_.inputs["Emission Color"].default_value = (1.0, 0.32, 0.88, 1); br_.inputs["Emission Strength"].default_value = 9
 M_RAIO2 = M_RAIO.copy(); M_RAIO2.node_tree.nodes["Principled BSDF"].inputs["Emission Color"].default_value = (0.9, 0.85, 1.0, 1)
 def raio(a, b, grossura, mat_, amp=.05, n_=60):
     cu = D.curves.new("raio", "CURVE"); cu.dimensions = "3D"; cu.bevel_depth = grossura; cu.bevel_resolution = 2
@@ -436,7 +438,7 @@ def raio(a, b, grossura, mat_, amp=.05, n_=60):
     return ob
 for ob, tam in PECAS[:5]:
     alvo = ob.location
-    raio(CORE, alvo, .9, M_RAIO, .05)
+    raio(CORE, alvo, .45, M_RAIO, .05)
     raio(CORE, alvo + Vector(((R() - .5) * tam, (R() - .5) * tam, (R() - .5) * tam * .5)), .35, M_RAIO2, .08, 45)
 for q in range(5):
     a_, b_ = PECAS[q][0].location, PECAS[(q + 2) % 5][0].location
@@ -444,7 +446,23 @@ for q in range(5):
 for ob, tam in PECAS[5:]:
     raio(CORE, ob.location, .6, M_RAIO, .05, 40)
 # raio da torre central até o núcleo
-raio(Vector((SPX, SPY, topo + 6)), CORE, .7, M_RAIO2, .02, 70)
+raio(Vector((SPX, SPY, topo + 6)), CORE, .5, M_RAIO2, .02, 70)
+M_ANEL, tn, nn, ln_ = no_mat("anel")
+ge_ = nn("ShaderNodeNewGeometry"); vo_ = nn("ShaderNodeTexVoronoi"); vo_.inputs["Scale"].default_value = 0.35; vo_.inputs["Randomness"].default_value = 1
+ln_(ge_.outputs["Position"], vo_.inputs["Vector"])
+pt_ = mat_op(nn, ln_, "SUBTRACT", 1.0, suave(nn, ln_, vo_.outputs["Distance"], .12, .28))
+em_ = nn("ShaderNodeEmission"); em_.inputs["Color"].default_value = (0.85, 0.9, 1.0, 1); ln_(mat_op(nn, ln_, "MULTIPLY", pt_, 7.0), em_.inputs["Strength"])
+tr_ = nn("ShaderNodeBsdfTransparent"); ad_ = nn("ShaderNodeAddShader"); ln_(tr_.outputs[0], ad_.inputs[0]); ln_(em_.outputs[0], ad_.inputs[1])
+ln_(ad_.outputs[0], nn("ShaderNodeOutputMaterial").inputs["Surface"])
+bm = bmesh.new()
+RA = 900 * math.tan(math.radians(17))
+for q in range(6):
+    rr = RA * (1 + q * .012); esp = 5 + q
+    bmesh.ops.create_cone(bm, cap_ends=False, cap_tris=False, segments=160, radius1=rr, radius2=rr + esp, depth=esp * .4, matrix=Matrix.Translation((0, 0, q * .8)))
+an_ = objeto_bm("anel", bm, M_ANEL, C_CEU)
+an_.location = CORE; an_.rotation_mode = "QUATERNION"
+an_.rotation_quaternion = (-RIFT).to_track_quat("Z", "Y") @ Quaternion((1, 0, 0), math.radians(62))
+an_.visible_diffuse = False; an_.visible_glossy = False; an_.visible_shadow = False
 log("céu montado")
 
 # ------------------------------------------------------------------ contorno pontilhado (Freestyle) só nas silhuetas do Void, numa camada separada
@@ -461,7 +479,7 @@ lst = fsets.linesets.new("void")
 lst.select_by_collection = True; lst.collection = C_VOID
 lst.select_silhouette = True; lst.select_border = True; lst.select_crease = True; lst.select_external_contour = True
 sty = lst.linestyle
-sty.color = (0.86, 0.93, 1.0); sty.thickness = 1.9; sty.alpha = 1.0
+sty.color = (0.88, 0.94, 1.0); sty.thickness = 1.6; sty.alpha = 1.0
 sty.use_dashed_line = True; sty.dash1 = 2; sty.gap1 = 3
 am = sty.alpha_modifiers.new("dist", "DISTANCE_FROM_CAMERA"); am.range_min = 80; am.range_max = 1700; am.invert = True
 tm = sty.thickness_modifiers.new("dist", "DISTANCE_FROM_CAMERA"); tm.range_min = 80; tm.range_max = 1400; tm.invert = True; tm.value_min = 0.6; tm.value_max = 1.4
@@ -474,9 +492,9 @@ rl2 = ct.nodes.new("CompositorNodeRLayers"); rl2.layer = "linhas"
 comp = ct.nodes.new("CompositorNodeComposite")
 ao = ct.nodes.new("CompositorNodeAlphaOver"); ao.use_premultiply = False
 ct.links.new(rl.outputs["Image"], ao.inputs[1]); ct.links.new(rl2.outputs["Freestyle"], ao.inputs[2])
-gs = ct.nodes.new("CompositorNodeGlare"); gs.glare_type = "STREAKS"; gs.quality = "HIGH"; gs.threshold = 8; gs.streaks = 6; gs.angle_offset = math.radians(10); gs.fade = .92; gs.mix = -.4
+gs = ct.nodes.new("CompositorNodeGlare"); gs.glare_type = "STREAKS"; gs.quality = "HIGH"; gs.threshold = 12; gs.streaks = 6; gs.angle_offset = math.radians(10); gs.fade = .92; gs.mix = -.4
 ct.links.new(ao.outputs["Image"], gs.inputs["Image"])
-gl = ct.nodes.new("CompositorNodeGlare"); gl.glare_type = "FOG_GLOW"; gl.quality = "HIGH"; gl.threshold = 0.9; gl.size = 9; gl.mix = -0.25
+gl = ct.nodes.new("CompositorNodeGlare"); gl.glare_type = "FOG_GLOW"; gl.quality = "HIGH"; gl.threshold = 1.4; gl.size = 9; gl.mix = -0.45
 ct.links.new(gs.outputs["Image"], gl.inputs["Image"])
 ld = ct.nodes.new("CompositorNodeLensdist"); ld.use_fit = True; ld.inputs["Dispersion"].default_value = 0.01
 ct.links.new(gl.outputs["Image"], ld.inputs["Image"])
